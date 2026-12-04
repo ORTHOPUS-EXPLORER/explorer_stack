@@ -1,0 +1,80 @@
+#!/bin/bash
+# Pre-commit hook: every C++ header being committed must be fully documented (Doxygen).
+#
+# Enable it once per clone:   git config core.hooksPath .githooks
+# Skip it for one commit:     git commit --no-verify
+#
+# Only the staged version of staged headers (.h/.hpp) is checked, so existing undocumented code
+# elsewhere doesn't block a commit. Classes, functions, members, enums... must have a doc comment.
+# Private members are not required (set CHECK_PRIVATE=YES below to require them).
+
+set -eo pipefail
+
+CHECK_PRIVATE=NO
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+# Staged C++ headers (added, copied, modified or renamed), minus tests and third-party code
+mapfile -t headers < <(
+  git diff --cached --name-only --diff-filter=ACMR -- '*.h' '*.hpp' |
+    grep -vE '(^|/)(test|tests)/|^libs/qpoases_ros2/' || true
+)
+[[ ${#headers[@]} -eq 0 ]] && exit 0
+
+if ! command -v doxygen >/dev/null; then
+  echo "pre-commit: doxygen is required to check C++ documentation (sudo apt install doxygen)." >&2
+  echo "pre-commit: or skip this check once with: git commit --no-verify" >&2
+  exit 1
+fi
+
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp_dir"' EXIT
+
+# Check what is staged, not what is in the working tree
+git checkout-index --prefix="$tmp_dir/src/" -- "${headers[@]}"
+
+# Doxygen doesn't check members of an undocumented namespace or file. Give each one found a
+# placeholder doc (in a temporary file, never in the repo) so free functions, enums... get checked.
+placeholders="$tmp_dir/placeholders.dox"
+for header in "${headers[@]}"; do
+  printf '/** @file %s\n *  Placeholder added by the pre-commit check. */\n' "$header"
+done >"$placeholders"
+grep -rhoE '^\s*(inline\s+)?namespace\s+[A-Za-z_][A-Za-z0-9_:]*' "$tmp_dir/src" |
+  awk '{print $NF}' | sort -u |
+  sed 's|.*|/** @namespace &\n *  Placeholder added by the pre-commit check. */|' >>"$placeholders"
+
+# Reuse the project Doxyfile, only overriding what the check needs (later lines win)
+{
+  cat docs/Doxyfile
+  echo "INPUT                = \"$tmp_dir/src\" \"$placeholders\""
+  echo "RECURSIVE            = YES"
+  echo "EXCLUDE_PATTERNS     ="
+  echo "USE_MDFILE_AS_MAINPAGE ="
+  echo "STRIP_FROM_PATH      = \"$tmp_dir/src\""
+  echo "OUTPUT_DIRECTORY     = \"$tmp_dir/out\""
+  echo "WARN_LOGFILE         = \"$tmp_dir/warnings.log\""
+  echo "EXTRACT_ALL          = NO"
+  echo "EXTRACT_PRIVATE      = $CHECK_PRIVATE"
+  echo "WARN_IF_UNDOCUMENTED = YES"
+  echo "WARN_IF_DOC_ERROR    = YES"
+  # Some checks (e.g. wrong @param names) only run while generating an output, XML is the cheapest
+  echo "GENERATE_HTML        = NO"
+  echo "GENERATE_XML         = YES"
+  echo "HAVE_DOT             = NO"
+  echo "QUIET                = YES"
+} | doxygen - >/dev/null
+
+# Warnings, shown with repo-relative paths (the placeholders' own warnings are not the user's)
+# Namespace members are reported twice (as namespace and file members): keep each warning once.
+warnings="$(grep -vF "$placeholders" "$tmp_dir/warnings.log" | sed "s|$tmp_dir/src/||" |
+  awk '!/warning:/ || !seen[$0]++' || true)"
+
+if [[ -n "$warnings" ]]; then
+  echo "pre-commit: C++ documentation is missing or wrong in staged headers:" >&2
+  echo "$warnings" | sed 's/^/  /' >&2
+  echo "" >&2
+  echo "Document them with Doxygen comments (see README, 'C++ documentation'), then commit again." >&2
+  echo "To skip this check once: git commit --no-verify" >&2
+  exit 1
+fi

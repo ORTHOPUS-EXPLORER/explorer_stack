@@ -220,3 +220,17 @@ Document code with Doxygen comments in headers, for example:
 /// @return true if the CAN frame was written.
 bool send_command(uint8_t board_id);
 ```
+
+#### Documentation check before each commit
+The hook is OPTIONAL and OFF by DEFAULT, including in the devcontainer.
+
+A shared git hook, [.githooks/pre-commit](.githooks/pre-commit), refuses a commit when a staged C++ header (`.h`/`.hpp`) has undocumented classes, functions, members or enums, or doc comments that don't match the code (for example a wrong `@param` name). It lists each problem with its file and line.
+
+- **What is checked:** only the headers in the commit, in their staged version. Untouched files aren't checked. Once you edit a header, though, all of it must be documented, including code that was already there. Tests and third-party code are skipped.
+- **Requires `doxygen`,** which the devcontainer image already contains.
+
+To turn it on in your clone, run once from the `explorer_stack` folder:
+```
+git config core.hooksPath .githooks
+```
+To turn it off again: `git config --unset core.hooksPath`. To skip the check for one commit: `git commit --no-verify`.
