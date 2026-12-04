@@ -7,3 +7,5 @@ log/
 .ccache
 .devcontainer/.env
 .devcontainer/.xauthority
+# Generated Doxygen documentation (build_doc)
+docs/doxygen/
