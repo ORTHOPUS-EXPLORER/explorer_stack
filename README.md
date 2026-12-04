@@ -208,6 +208,8 @@ Outside the dev container, run `doxygen docs/Doxyfile` from the `explorer_stack`
 
 The HTML lands in `docs/doxygen/html/` (git-ignored), and Doxygen warnings go to `docs/doxygen/warnings.log`.
 
+On every push to `master` (or manual trigger), the [deploy-doc](.github/workflows/deploy-doc.yml) workflow rebuilds the doxygen documentation and host it as repository's GitHub Pages site.
+
 What gets documented:
 - Every C++ header and source in the stack's own packages, along with their markdown files. This README is the main page.
 - Classes and functions appear even without a doc comment (`EXTRACT_ALL`). Add comments to make their pages useful.
