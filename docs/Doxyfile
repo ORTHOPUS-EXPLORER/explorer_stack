@@ -1,0 +1,73 @@
+# Doxygen configuration for the explorer_stack C++ packages.
+# Only options that differ from Doxygen's defaults are listed here.
+# Paths are relative to the explorer_stack root: run `build_doc` (or `doxygen docs/Doxyfile`
+# from that folder) rather than calling doxygen from elsewhere.
+
+#---------------------------------------------------------------------------
+# Project
+#---------------------------------------------------------------------------
+PROJECT_NAME           = "Explorer stack"
+PROJECT_BRIEF          = "ROS 2 packages for the Orthopus Explorer arm"
+OUTPUT_DIRECTORY       = docs/doxygen
+STRIP_FROM_PATH        = .
+STRIP_FROM_INC_PATH    = .
+NUM_PROC_THREADS       = 0
+
+#---------------------------------------------------------------------------
+# What to document
+#---------------------------------------------------------------------------
+# Document every class and function, even without a doc comment, so the API is browsable
+# while the codebase is only partly commented.
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+EXTRACT_ANON_NSPACES   = YES
+EXTRACT_PRIVATE        = YES
+
+#---------------------------------------------------------------------------
+# Input files
+#---------------------------------------------------------------------------
+INPUT                  = .
+RECURSIVE              = YES
+FILE_PATTERNS          = *.h *.hpp *.cpp *.md
+USE_MDFILE_AS_MAINPAGE = ./README.md
+# Generated folders, tests, third-party code, and Python-only packages are left out.
+EXCLUDE_PATTERNS       = */build/* \
+                         */install/* \
+                         */log/* \
+                         */.git/* \
+                         */test/* \
+                         */tests/* \
+                         */docs/doxygen/* \
+                         */node_modules/* \
+                         */.pytest_cache/* \
+                         */libs/qpoases_ros2/* \
+                         */libs/orthopus_vesc/lib/vescpp/* \
+                         */explorer_user_interfaces/* \
+                         */explorer_user_interfaces_web/*
+EXCLUDE_SYMBOLS        = detail details
+
+#---------------------------------------------------------------------------
+# Warnings: kept in a log file instead of flooding the terminal
+#---------------------------------------------------------------------------
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_LOGFILE           = docs/doxygen/warnings.log
+
+#---------------------------------------------------------------------------
+# Output
+#---------------------------------------------------------------------------
+SOURCE_BROWSER         = YES
+GENERATE_TREEVIEW      = YES
+GENERATE_LATEX         = NO
+HTML_COLORSTYLE        = TOGGLE
+
+#---------------------------------------------------------------------------
+# Graphs (needs graphviz's `dot`)
+#---------------------------------------------------------------------------
+HAVE_DOT               = YES
+DOT_IMAGE_FORMAT       = svg
+INTERACTIVE_SVG        = YES
+CLASS_GRAPH            = YES
+COLLABORATION_GRAPH    = NO
+INCLUDE_GRAPH          = NO
+INCLUDED_BY_GRAPH      = NO

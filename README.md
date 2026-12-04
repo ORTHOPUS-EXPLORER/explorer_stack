@@ -191,3 +191,32 @@ ros2 topic pub --once /explorer_controllers/gravity_compensation/external_wrench
 This project is using clang as [C++ linter](https://clang.llvm.org/extra/clang-tidy/) for code static analysis / good practice enforcer and as [C++ code formatter](https://clang.llvm.org/docs/ClangFormat.html), you could have a look here at their configuration here : [linting](.clang-format) and [formatter](.clang-tidy).
 
 For Python code, we're using [ruff](https://github.com/astral-sh/ruff) as linter and formatter, check [ruff.toml](ruff.toml) file for its configuration.
+
+### C++ documentation (Doxygen)
+
+The C++ API documentation is generated with [Doxygen](https://www.doxygen.nl/) from the configuration in [docs/Doxyfile](docs/Doxyfile). The dev image already contains `doxygen` and `graphviz`. Outside Docker, install them with `sudo apt install doxygen graphviz`.
+
+Generate the documentation:
+```
+build_doc
+```
+Generate it and preview it in a browser on http://localhost:8000 (`Ctrl+C` to stop):
+```
+build_doc --serve        # or: build_doc --serve 8080
+```
+Outside the dev container, run `doxygen docs/Doxyfile` from the `explorer_stack` folder, then open `docs/doxygen/html/index.html`.
+
+The HTML lands in `docs/doxygen/html/` (git-ignored), and Doxygen warnings go to `docs/doxygen/warnings.log`.
+
+What gets documented:
+- Every C++ header and source in the stack's own packages, along with their markdown files. This README is the main page.
+- Classes and functions appear even without a doc comment (`EXTRACT_ALL`). Add comments to make their pages useful.
+- Tests, build folders, Python packages and third-party code (`qpOASES`, `vescpp`) are excluded. Adjust `EXCLUDE_PATTERNS` in the Doxyfile to change that.
+
+Document code with Doxygen comments in headers, for example:
+```cpp
+/// @brief Sends the reference command to one actuator.
+/// @param board_id CAN ID of the target actuator.
+/// @return true if the CAN frame was written.
+bool send_command(uint8_t board_id);
+```
