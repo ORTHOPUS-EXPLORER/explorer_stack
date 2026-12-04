@@ -73,6 +73,10 @@ RUN mkdir /root/.ccache
 VOLUME /root/.ccache
 
 COPY --chmod=0755 .devcontainer/set_device_permissions.sh /usr/local/bin
+# Workspace build command, callable from anywhere: build_ros [extra colcon args]
+COPY --chmod=0755 .devcontainer/build.sh /usr/local/bin/build_ros
+# Doxygen documentation command: build_doc [--serve [PORT]]
+COPY --chmod=0755 .devcontainer/build_doc.sh /usr/local/bin/build_doc
 
 ## Install latest Mesa version
 RUN --mount=type=cache,target=/etc/apt/apt.conf.d,from=explorer_cacher,source=/etc/apt/apt.conf.d \
@@ -92,7 +96,9 @@ RUN --mount=type=cache,target=/etc/apt/apt.conf.d,from=explorer_cacher,source=/e
     can-utils \
     ccache \
     dbus \
+    doxygen \
     gdb \
+    graphviz \
     iproute2 \
     python3-pip \
     ros-${ROS_DISTRO}-plotjuggler \

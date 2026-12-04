@@ -1,0 +1,36 @@
+name: Check C++ documentation
+on:
+  pull_request:
+  # Allow manual trigger
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "Branch to compare with: headers changed since it must be documented (default: repository default branch)"
+        required: false
+        default: ""
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+jobs:
+  check-cpp-doc:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # Full history, to find where the branch diverged from the base branch
+          fetch-depth: 0
+
+      - name: Install doxygen
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends doxygen
+
+      - name: Check that changed C++ headers are documented
+        env:
+          # PR target branch, else the manual input, else the default branch
+          BASE_BRANCH: ${{ github.base_ref || inputs.base || github.event.repository.default_branch }}
+        run: scripts/check_cpp_doc.sh "origin/${BASE_BRANCH}"
