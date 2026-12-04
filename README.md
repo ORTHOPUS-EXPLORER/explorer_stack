@@ -234,3 +234,16 @@ To turn it on in your clone, run once from the `explorer_stack` folder:
 git config core.hooksPath .githooks
 ```
 To turn it off again: `git config --unset core.hooksPath`. To skip the check for one commit: `git commit --no-verify`.
+
+#### Documentation check on pull requests
+
+The [Check C++ documentation](.github/workflows/check-cpp-doc.yml) workflow runs the same check on every pull request. It covers the headers changed in the PR and fails if any of them isn't fully documented. Each problem is also annotated on its line in the PR's "Files changed" tab.
+
+You can also start it manually from the repository's Actions tab, on any branch. By default it compares with the default branch; the `base` input sets another branch.
+
+Both the hook and the workflow use [scripts/check_cpp_doc.sh](scripts/check_cpp_doc.sh), which you can also run yourself:
+```
+scripts/check_cpp_doc.sh --staged          # headers staged for commit
+scripts/check_cpp_doc.sh origin/master     # headers changed since origin/master
+```
+To require private members to be documented too, set `CHECK_PRIVATE=YES` in that script.
