@@ -381,7 +381,6 @@ float DeviceJoystick::read_axis_value_(const AxisInfo& axis_info)
   return value;
 }
 
-// Reset Cartesian velocities to zero
 void DeviceJoystick::reset_velocities_()
 {
   cartesian_vel_.twist.linear = geometry_msgs::msg::Vector3();
@@ -576,16 +575,16 @@ void DeviceJoystick::change_speed_(const AxisInfo& axis_info)
   value *= axis_info.direction * axis_info.scale;
 
   // Change speed level based on joystick movement, command_node clamps it to its bounds
-  if (value > speed_change_threshold_ && joy_prec_ <= speed_change_threshold_)
+  if (value > speed_change_threshold_ && last_speed_axis_value_ <= speed_change_threshold_)
   {
     request_speed_level_change_(1);
   }
-  else if (value < -speed_change_threshold_ && joy_prec_ >= -speed_change_threshold_)
+  else if (value < -speed_change_threshold_ && last_speed_axis_value_ >= -speed_change_threshold_)
   {
     request_speed_level_change_(-1);
   }
 
-  joy_prec_ = value;
+  last_speed_axis_value_ = value;
 }
 
 void DeviceJoystick::drink_(const AxisInfo& axis_info)

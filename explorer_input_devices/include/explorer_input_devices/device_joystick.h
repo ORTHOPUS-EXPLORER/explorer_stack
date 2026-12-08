@@ -122,7 +122,8 @@ private:
   int button_threshold_ms_;
   double sampling_period_;
 
-  float joy_prec_ = 0.0;
+  /// Last joystick value (used to prevent multiple speed level changes)
+  float last_speed_axis_value_ = 0.0;
   float speed_change_threshold_;
 
   bool complex_mode_ = false;
