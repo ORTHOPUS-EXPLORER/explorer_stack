@@ -1,22 +1,31 @@
-# URDF 
+ Gripper Pincette
 
-## gripper_pincette_description.urdf.xacro
+## Overview
 
-This is the description of the gripper pincette. 
+The `gripper_pincette` package provides the description and simulation of the Pincette gripper for ROS 2.
 
-## gripper_pincette.urdf.xacro
+It includes the URDF/Xacro model, visual and collision meshes, Gazebo configuration and ROS 2 Control integration.
 
-This URDF combine gripper_pincette_description, gripper_pincette.ros2_control and gripper_pincette.gazebo. It is the URDF used for the simulation.
+## Usage
 
-# ros2_control
+### View the URDF
 
-## gripper_pincette.ros2_control.xacro
+To visualize the gripper in RViz, launch:
 
-The `ros2_control` tag specifies hardware configuration of the robot and allows to access and control the robot interfaces. 
+```bash
+ros2 launch gripper_pincette view_gripper.launch.py
+```
 
-# gazebo
+The joint_state_publisher_gui allows you to manually change the position of each joint.
 
-## gripper_pincette.gazebo.xacro
+### Launch the Simulation
 
-Gazebo plugin parses the `ros2_control` tags and loads the appropriate hardware interfaces and controller manager
+To launch the gripper simulation in Gazebo, open a terminal and run:
 
+```bash
+ros2 launch gripper_pincette gripper_pincette.launch.py
+```
+
+You can run the simulation with the following argument:
+
+- gui:=true to activate RViz.
