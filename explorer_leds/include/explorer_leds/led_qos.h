@@ -8,6 +8,9 @@
 
 #include <rclcpp/qos.hpp>
 
+/// @file
+/// @brief Utility method(s)
+
 namespace explorer_leds
 {
 /**
