@@ -72,6 +72,7 @@ DeviceJoystick::DeviceJoystick(rclcpp::Node::SharedPtr n)
   }
   data_ = *loaded;
 
+  // Check YAML config
   std::unordered_set<ControlName> valid_control_names;
   for (const auto& kv : control_behaviors_) valid_control_names.insert(kv.first);
 
@@ -84,9 +85,9 @@ DeviceJoystick::DeviceJoystick(rclcpp::Node::SharedPtr n)
     return;
   }
   RCLCPP_INFO(get_node_()->get_logger(), "YAML mode configuration validated successfully");
-
   current_mode_name_ = data_.initial_mode;
 
+  // Subscriber(s)
   x_current_sub_ = get_node_()->create_subscription<geometry_msgs::msg::Pose>(
     get_node_()->get_parameter("end_effector_pose_topic").as_string(), 10,
     [this](const geometry_msgs::msg::Pose& msg) { callback_x_current_(msg); });
@@ -98,6 +99,7 @@ DeviceJoystick::DeviceJoystick(rclcpp::Node::SharedPtr n)
     "command_node/retract_status", rclcpp::QoS(1).transient_local(),
     [this](const std_msgs::msg::String& msg) { callback_retract_status_(msg); });
 
+  // Publisher(s)
   frame_id_pub_ = get_node_()->create_publisher<explorer_msgs::msg::ControlFrameSelection>(
     "/explorer_controllers/command_node/control_frame_selection", 10);
   mode_name_pub_ =
@@ -108,6 +110,7 @@ DeviceJoystick::DeviceJoystick(rclcpp::Node::SharedPtr n)
     "command_node/trajectory/velocity/commands", 10);
   gripper_lock_pub_ = get_node_()->create_publisher<std_msgs::msg::Bool>(
     "/explorer_input_devices/joystick/gripper_lock", 10);
+  // Client(s)
   set_speed_level_client_ =
     get_node_()->create_client<explorer_msgs::srv::SetSpeedLevel>("command_node/set_speed_level");
 
@@ -433,8 +436,7 @@ void DeviceJoystick::snake_calculation_(const double r2, const double k)
     y_dynamic.normalize();
 
     // Rotation around the dynamic Y axis, expressed in World
-    const Eigen::Vector3d omega_y =
-        omega_e.dot(y_dynamic) * y_dynamic;
+    const Eigen::Vector3d omega_y = omega_e.dot(y_dynamic) * y_dynamic;
 
     cartesian_vel_.twist.angular.x += omega_y.x();
     cartesian_vel_.twist.angular.y += omega_y.y();

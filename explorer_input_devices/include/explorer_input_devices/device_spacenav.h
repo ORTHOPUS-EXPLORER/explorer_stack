@@ -14,27 +14,49 @@
 
 #include <explorer_input_devices/device.h>
 
+/// @file
+/// @brief Logic regarding device spacenav interpretation
+
 namespace input_device
 {
-  using SelectCallback = std::function<void(const std_msgs::msg::Int64::SharedPtr)>;
-
 /**
- * \brief Handle spacenav input device to control the robot
+ * @brief Handle spacenav input device to control the robot
  *
- * Process spacenav_node topic (spacenav/joy) to control robot. Gripper control
- * is performed using services provided by niryo ros stack */
+ * Process spacenav_node topic (spacenav/joy) to control robot. The left / right buttons
+ * open / close the gripper while held. */
 class DeviceSpacenav : public Device
 {
 public:
+  /**
+   * @param node ROS node used to access parameters.
+   */
   DeviceSpacenav(rclcpp::Node::SharedPtr node);
 
 private:
+  /// Axes used, set from the GUI (`spacemouse_select` topic): 0 all, 1 translation only,
+  /// 2 rotation only, 3 translation and Z rotation. Other values reset it to 0.
   int control_mode_select_;
   double debounce_button_time_;
   rclcpp::Time debounce_button_left_, debounce_button_right_;
-  int button_left_, button_right_;
-  double static_trans_deadband_, static_rot_deadband_;
-  double trans_x_, trans_y_, trans_z_, rot_x_, rot_y_, rot_z_;
+  /// 1 when the left button press is taken into account this message (pressed and its
+  /// debounce time elapsed), 0 otherwise. Opens the gripper.
+  int button_left_;
+  /// Same as button_left_, for the right button. Closes the gripper.
+  int button_right_;
+  /// Translation deadband, in [0, 1): spacenav_node reports translation axes smaller than this
+  /// as 0, so sensor noise and small unintended touches don't move the robot when the device is
+  /// at rest. Equal to spacenav_node's `static_trans_deadband` parameter: the axes are
+  /// multiplied by 1 / (1 - deadband) so that a full deflection still gives 1.
+  double static_trans_deadband_;
+  /// Rotation deadband, same as static_trans_deadband_ for the rotation axes
+  /// (`static_rot_deadband` parameter of spacenav_node)
+  double static_rot_deadband_;
+  /// Last translation axis values used, after control_mode_select_ filtering. The command is
+  /// the value squared (sign kept) for finer control near the center. Also compared with the
+  /// next message to stop publishing once the device stays still.
+  double trans_x_, trans_y_, trans_z_;
+  /// Last rotation axis values used, same as the translation ones
+  double rot_x_, rot_y_, rot_z_;
 
   // Control mode selection is specific to the spacemouse, so it is owned here rather
   // than by Device.

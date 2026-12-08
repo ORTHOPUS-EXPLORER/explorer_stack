@@ -22,12 +22,14 @@ Device::Device(
   RCLCPP_INFO(
     n_->get_logger(), "Publishing cartesian command on '%s'", cartesian_command_topic.c_str());
 
+  // Publisher(s)
   cartesian_cmd_pub_ =
     n_->create_publisher<geometry_msgs::msg::TwistStamped>(cartesian_command_topic, 1);
   // command_node scales it by the speed factor and integrates it into the gripper position
   gripper_velocity_pub_ =
     n_->create_publisher<std_msgs::msg::Float64>("/command_node/gripper/velocity/commands", 10);
 
+  // Subscriber(s)
   device_sub_ = n_->create_subscription<sensor_msgs::msg::Joy>(
     joystick_topic, 10, std::move(joystick_callback));
 }
