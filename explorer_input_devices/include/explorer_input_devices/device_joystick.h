@@ -27,10 +27,13 @@
 #include "std_msgs/msg/string.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
 
+/// @file
+/// @brief Logic regarding device joystick interpretation
+
 namespace input_device
 {
 /**
- * \brief Physical joystick device
+ * @brief Physical joystick device
  *
  * Turns a 2-axis / 1-button joystick into the Cartesian command the robot manager
  * expects, using button action meaning described by the mode YAML file.
@@ -38,6 +41,13 @@ namespace input_device
 class DeviceJoystick : public Device
 {
 public:
+  /**
+   * @brief Load and validate the mode file (`mode_file` parameter), then start the control loop.
+   *
+   * Shuts down ROS if the mode file can't be loaded or is invalid.
+   *
+   * @param n ROS node used to access parameters.
+   */
   explicit DeviceJoystick(rclcpp::Node::SharedPtr n);
 
 private:
@@ -47,19 +57,11 @@ private:
   void callback_gripper_closure_direction_(const std_msgs::msg::String& msg);
   void callback_retract_status_(const std_msgs::msg::String& msg);
 
-  // Internal timer callback
   void timer_callback_();
 
-  // Ask command_node to shift its speed level by delta.
   void request_speed_level_change_(int delta);
-
-  // Publish the trajectory velocity.
   void publish_trajectory_velocity_(double velocity);
-
-  // Execute behavior based on axis information
   void execute_behavior_(const AxisInfo& axis);
-
-  // Read joystick axis value
   float read_axis_value_(const AxisInfo& axis_info);
 
   void reset_velocities_();
@@ -90,6 +92,7 @@ private:
   rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr trajectory_velocity_pub_;
   rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr gripper_lock_pub_;
 
+  // Subscribers
   rclcpp::Subscription<geometry_msgs::msg::Pose>::SharedPtr x_current_sub_;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr gripper_closure_direction_sub_;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr retract_status_sub_;
@@ -104,37 +107,50 @@ private:
   std::string current_mode_name_;
   std::unordered_map<ControlName, std::function<void(AxisInfo)>> control_behaviors_;
 
-  // Joystick state variables
+  /// Joystick state variables
   mutable std::mutex mutex_axis_;
 
-  // Raw joystick values (before smoothing)
+  /// Raw joystick value (before smoothing)
   float axis_1_raw_ RCPPUTILS_TSA_GUARDED_BY(mutex_axis_) = 0.0f;
+  /// Raw joystick value (before smoothing)
   float axis_2_raw_ RCPPUTILS_TSA_GUARDED_BY(mutex_axis_) = 0.0f;
   bool button_pressed_ RCPPUTILS_TSA_GUARDED_BY(mutex_axis_) = false;
 
-  // Raw stick deflection above which the joystick counts as handled
+  /// Raw stick deflection above which the joystick counts as handled
   float activity_deadzone_;
 
-  // Smoothed joystick values (computed once per timer cycle)
+  /// Smoothed joystick value (computed once per timer cycle)
   float axis_1_smoothed_ = 0.0f;
+  /// Smoothed joystick value (computed once per timer cycle)
   float axis_2_smoothed_ = 0.0f;
 
   int button_threshold_ms_;
   double sampling_period_;
 
-  float joy_prec_ = 0.0;
+  /// Last joystick value (used to prevent multiple speed level changes)
+  float last_speed_axis_value_ = 0.0;
   float speed_change_threshold_;
 
+  /// Complex mode (complex_X/Y controls)
   bool complex_mode_ = false;
+  /// Complex mode: X velocity (World frame)
   double v_x_ = 0.0;
+  /// Complex mode: Y velocity (World frame)
   double v_y_ = 0.0;
+  /// Complex mode: gain on that vertical rotation (`rotation_speed_scale` axis param)
   double rotation_speed_scale_ = 1.0;
 
+  /// Snake mode (snake_X/Y/Z controls)
   bool snake_mode_ = false;
+  /// Snake mode: X translation velocity of end effector (World frame)
   double ve_x_ = 0.0;
+  /// Snake mode: Y translation velocity of end effector (World frame)
   double ve_y_ = 0.0;
+  /// Snake mode: Z translation velocity of end effector (World frame)
   double ve_z_ = 0.0;
+  /// Snake mode: ratio scaling the rotation
   double r2_ = 1.0;
+  /// Snake mode: maximum gain of that rotation
   double k_ = 0.5;
 
   bool gripper_lock_{false};
@@ -144,19 +160,20 @@ private:
 
   std::chrono::steady_clock::time_point first_gripper_impulse_time_;
 
-  // Modified upon command_node's retract_status changes
+  /// Modified upon command_node's retract_status changes
   std::atomic<bool> locked_{true};
 
-  // Velocity messages
+  /// Velocity messages
   geometry_msgs::msg::TwistStamped cartesian_vel_;
-  // Gripper velocity for the current cycle, relayed to command_node
   double gripper_vel_ = 0.0;
-  // Trajectory velocity for the current cycle, and the last one sent (prevent repeated zeros)
+  /// Trajectory velocity for the current cycle
   double trajectory_vel_ = 0.0;
+  /// Last trajectory velocity sent (prevent repeated zeros)
   double last_trajectory_vel_ = 0.0;
 
   explorer_msgs::msg::ControlFrameSelection frame_id_;
 
+  /// End effector pose (World frame)
   geometry_msgs::msg::Pose x_current_;
 };
 }  // namespace input_device
