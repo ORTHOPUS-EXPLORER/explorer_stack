@@ -57,6 +57,8 @@ bool CustomController::set_joint_mode_(const std::string& joint_name, const std:
   auto request = std::make_shared<orthopus_vesc_interfaces::srv::SetMode::Request>();
   request->joint_name = joint_name;
   request->mode = joint_mode;
+  // Asynchronous: client must stay alive until the answer arrives,
+  // so it's kept in set_mode_client_list_ below.
   joint_mode_client->async_send_request(
     request,
     [this, request](rclcpp::Client<orthopus_vesc_interfaces::srv::SetMode>::SharedFuture future)
@@ -91,6 +93,7 @@ bool CustomController::set_impedance_config_(
   command.impedance_control_damping = damping;
   command.impedance_control_stiffness = stiffness;
   config_publisher->publish(command);
+  // The publisher is destroyed on return: wait until the subscribers received the message
   config_publisher->wait_for_all_acked();
   return true;
 }
@@ -135,6 +138,7 @@ controller_interface::CallbackReturn CustomController::on_init()
 
   clock_ = get_node()->get_clock();
 
+  // One position reference per joint. NaN means "no reference yet": nothing is written.
   reference_interfaces_.resize(params_.joints.size(), std::numeric_limits<double>::quiet_NaN());
 
   return controller_interface::CallbackReturn::SUCCESS;
@@ -182,7 +186,7 @@ void CustomController::init_ros_subscribers_()
     return true;
   };
 
-  // Topics QoS
+  // Topics QoS: only the latest command matters, so we keep last one and don't resend lost ones
   auto subscribers_qos = rclcpp::SystemDefaultsQoS().keep_last(1).best_effort();
 
   effort_commands_subscriber_ = get_node()->create_subscription<SubscriptionMsg>(
@@ -202,6 +206,7 @@ void CustomController::init_ros_subscribers_()
     "~/position/commands", subscribers_qos,
     [this, is_command_finite, is_command_size_supported](const SubscriptionMsg::SharedPtr msg)
     {
+      // In chained mode, the upstream controller writes the references directly
       if (is_chained_.load()) return;
 
       auto command_type = orthopus::JointVariableType::POSITION;
@@ -367,6 +372,7 @@ controller_interface::CallbackReturn CustomController::apply_config_to_joint_(
     {
       return controller_interface::CallbackReturn::ERROR;
     }
+    // Sent for every mode: only used by the actuator in impedance mode
     set_impedance_config_(
       joint_name, (float)settings.impedance_damping, (float)settings.impedance_stiffness);
   }
@@ -390,6 +396,7 @@ void CustomController::assign_joint_state_interface_list_(ControllerJoint& joint
           { return interface.get_name() == wanted_interface_name; });
         interface != state_interfaces_.end())
       {
+        // Points into state_interfaces_, which doesn't change while the controller is active
         joint_state_object.second.interface = &(*interface);
       }
       else
@@ -438,6 +445,7 @@ controller_interface::CallbackReturn CustomController::on_deactivate(const rclcp
 controller_interface::return_type CustomController::update_reference_from_subscribers(
   const rclcpp::Time&, const rclcpp::Duration&)
 {
+  // The last command stays in the buffer: it is copied again at each cycle until a new one comes
   auto current_position = *position_commands_buffer_rt_.readFromRT();
   if (current_position)
   {
@@ -459,6 +467,7 @@ std::vector<hardware_interface::CommandInterface> CustomController::on_export_re
   size_t i = 0;
   for (const auto& [joint_name, settings] : params_.settings.joints_map)
   {
+    // Same joint order as joints_ (std::map, sorted by name), so reference i is joint i
     auto current_interface_name = joint_name + "/" + params_.qp_interface_name;
     exported_interfaces.emplace_back(
       get_node()->get_name(), current_interface_name, &reference_interfaces_[i++]);
@@ -613,6 +622,7 @@ void CustomController::write_position_(ControllerJoint& joint)
       joint_position_command_control.command, joint.settings.position_command_min,
       joint.settings.position_command_max);
 
+    // Limit the change from the previous command to position_step_max per cycle
     const auto step_max = joint.settings.position_step_max;
     {
       auto diff =
