@@ -64,7 +64,11 @@ def led_effect_to_dict(effect: LedEffect) -> Dict:
 
 
 class RosBridge:
-    """Bridge between ROS2 and the web interface"""
+    """Bridge between ROS2 and the web interface
+
+    ROS callbacks run in the ROS thread, pages are served by the web server event loop: updates
+    are handed over to the event loop by _publish_update(), the only method safe from both.
+    """
 
     def __init__(self, ros_node: Node):
         self.node = ros_node
@@ -172,6 +176,8 @@ class RosBridge:
         """Publish the selected gripper closure direction."""
 
 
+        # Stick direction closing the gripper, as device_joystick expects them: wire values, not
+        # display text, so they stay in French whatever the page language
         valid_directions = {"arriere", "avant", "droite", "gauche"}
 
 
@@ -351,6 +357,9 @@ class RosBridge:
     ):
         """Return a tuple (frame, last_frame_index) or (None, last_frame_index)
         if timeout occured.
+
+        Only the latest frame is returned: a page slower than the camera skips the frames in
+        between instead of falling behind.
         """
         loop = asyncio.get_running_loop()
         frame, frame_index = await loop.run_in_executor(
