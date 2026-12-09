@@ -21,7 +21,7 @@ NUM_PROC_THREADS       = 0
 EXTRACT_ALL            = YES
 EXTRACT_STATIC         = YES
 EXTRACT_ANON_NSPACES   = YES
-EXTRACT_PRIVATE        = YES
+EXTRACT_PRIVATE        = NO
 
 #---------------------------------------------------------------------------
 # Input files
