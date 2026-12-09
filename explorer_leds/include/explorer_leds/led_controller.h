@@ -15,23 +15,26 @@
 #include "explorer_leds/led_driver.h"
 #include "explorer_leds/led_strip_config.h"
 
+/// @file
+/// @brief Provides struct(s), enum(s) and class(es) regarding LEDs state
+
 namespace explorer_leds
 {
 /// Effect requested on some LEDs, see explorer_msgs/msg/LedEffect
 struct LedEffect
 {
-  // Indices of the LEDs it applies to, empty for every LED
+  /// Indices of the LEDs it applies to, empty for every LED
   std::vector<std::size_t> leds;
   LedPattern pattern;
 };
 
 enum class LedState
 {
-  // Hardware not opened yet, until the first update
+  /// Hardware not opened yet, until the first update
   INIT,
-  // Hardware open, LEDs show the commanded effects
+  /// Hardware open, LEDs show the commanded effects
   READY,
-  // Hardware that can't be opened or written, opening is retried at every update
+  /// Hardware that can't be opened or written, opening is retried at every update
   ERROR
 };
 
