@@ -191,3 +191,61 @@ ros2 topic pub --once /explorer_controllers/gravity_compensation/external_wrench
 This project is using clang as [C++ linter](https://clang.llvm.org/extra/clang-tidy/) for code static analysis / good practice enforcer and as [C++ code formatter](https://clang.llvm.org/docs/ClangFormat.html), you could have a look here at their configuration here : [linting](.clang-format) and [formatter](.clang-tidy).
 
 For Python code, we're using [ruff](https://github.com/astral-sh/ruff) as linter and formatter, check [ruff.toml](ruff.toml) file for its configuration.
+
+### C++ documentation (Doxygen)
+
+The C++ API documentation is generated with [Doxygen](https://www.doxygen.nl/) from the configuration in [docs/Doxyfile](docs/Doxyfile). The dev image already contains `doxygen` and `graphviz`. Outside Docker, install them with `sudo apt install doxygen graphviz`.
+
+Generate the documentation:
+```
+build_doc
+```
+Generate it and preview it in a browser on http://localhost:8000 (`Ctrl+C` to stop):
+```
+build_doc --serve        # or: build_doc --serve 8080
+```
+Outside the dev container, run `doxygen docs/Doxyfile` from the `explorer_stack` folder, then open `docs/doxygen/html/index.html`.
+
+The HTML lands in `docs/doxygen/html/` (git-ignored), and Doxygen warnings go to `docs/doxygen/warnings.log`.
+
+On every push to `master` (or manual trigger), the [deploy-doc](.github/workflows/deploy-doc.yml) workflow rebuilds the doxygen documentation and host it as repository's GitHub Pages site.
+
+What gets documented:
+- Every C++ header and source in the stack's own packages, along with their markdown files. This README is the main page.
+- Classes and functions appear even without a doc comment (`EXTRACT_ALL`). Add comments to make their pages useful.
+- Tests, build folders, Python packages and third-party code (`qpOASES`, `vescpp`) are excluded. Adjust `EXCLUDE_PATTERNS` in the Doxyfile to change that.
+
+Document code with Doxygen comments in headers, for example:
+```cpp
+/// @brief Sends the reference command to one actuator.
+/// @param board_id CAN ID of the target actuator.
+/// @return true if the CAN frame was written.
+bool send_command(uint8_t board_id);
+```
+
+#### Documentation check before each commit
+The hook is OPTIONAL and OFF by DEFAULT, including in the devcontainer.
+
+A shared git hook, [.githooks/pre-commit](.githooks/pre-commit), refuses a commit when a staged C++ header (`.h`/`.hpp`) has undocumented classes, functions, members or enums, or doc comments that don't match the code (for example a wrong `@param` name). It lists each problem with its file and line.
+
+- **What is checked:** only the headers in the commit, in their staged version. Untouched files aren't checked. Once you edit a header, though, all of it must be documented, including code that was already there. Tests and third-party code are skipped.
+- **Requires `doxygen`,** which the devcontainer image already contains.
+
+To turn it on in your clone, run once from the `explorer_stack` folder:
+```
+git config core.hooksPath .githooks
+```
+To turn it off again: `git config --unset core.hooksPath`. To skip the check for one commit: `git commit --no-verify`.
+
+#### Documentation check on pull requests
+
+The [Check C++ documentation](.github/workflows/check-cpp-doc.yml) workflow runs the same check on every pull request. It covers the headers changed in the PR and fails if any of them isn't fully documented. Each problem is also annotated on its line in the PR's "Files changed" tab.
+
+You can also start it manually from the repository's Actions tab, on any branch. By default it compares with the default branch; the `base` input sets another branch.
+
+Both the hook and the workflow use [scripts/check_cpp_doc.sh](scripts/check_cpp_doc.sh), which you can also run yourself:
+```
+scripts/check_cpp_doc.sh --staged          # headers staged for commit
+scripts/check_cpp_doc.sh origin/master     # headers changed since origin/master
+```
+To require private members to be documented too, set `CHECK_PRIVATE=YES` in that script.

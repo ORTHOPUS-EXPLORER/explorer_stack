@@ -1,0 +1,12 @@
+#!/bin/bash
+# Pre-commit hook: every C++ header being committed must be fully documented (Doxygen).
+# The check itself is scripts/check_cpp_doc.sh, also run by CI on pull requests.
+#
+# Enable it once per clone:   git config core.hooksPath .githooks
+# Skip it for one commit:     git commit --no-verify
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+scripts/check_cpp_doc.sh --staged >/dev/null || {
+  echo "To skip this check once: git commit --no-verify" >&2
+  exit 1
+}

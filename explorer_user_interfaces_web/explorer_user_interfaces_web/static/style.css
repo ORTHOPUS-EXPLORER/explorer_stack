@@ -19,9 +19,9 @@
 }
 
 .status-led.status-orange {
-    background-color: #f97316 !important;
+    background-color: #f8e91b !important;
     /* Orange: moving/in progress */
-    box-shadow: 0 0 8px rgba(249, 115, 22, 0.6);
+    box-shadow: 0 0 8px rgba(245, 249, 22, 0.671);
 }
 
 .status-led.status-red {
@@ -36,6 +36,13 @@
     /* Active: blue */
     box-shadow: 0 0 8px rgba(59, 130, 246, 0.6);
 }
+
+#gripper-lock-led.active {
+    background-color: #f97316 !important;
+    /* Active: blue */
+    box-shadow: 0 0 8px rgba(249, 115, 22, 0.6);
+}
+
 
 :root {
     --panel-size: min(80vh, 42vw);
@@ -60,10 +67,23 @@
     flex: 1 1 0;
 }
 
+@media (orientation: landscape) {
+    .main-square {
+        min-width: 400px;
+        min-height: 400px;
+    }
+
+    .speed-level {
+        font-size: 30px;
+    }
+}
+
 /* Portrait viewport (height > width): stack panels vertically */
 @media (orientation: portrait) {
     :root {
-        --panel-size: min(94vw, 42vh);
+        /* Fit two stacked squares in the height, but never go below 400px
+           unless the screen itself is narrower (then use 94vw). */
+        --panel-size: max(min(94vw, 42vh), min(475px, 94vw));
     }
 
     .panels-row {
@@ -75,21 +95,45 @@
     .panel {
         flex: 0 0 auto;
     }
+
+    .main-square {
+        min-width: 250px;
+        min-height: 250px;
+    }
+
+    .joint-led-row {
+        margin-top: 4px !important;
+    }
+
+    .speed-level {
+        font-size: 20px;
+    }
 }
 
 .main-square {
-    width: var(--panel-size);
+    /* Wider than high, never wider than the screen (portrait) */
+    width: min(calc(var(--panel-size) * 1.15), 94vw);
     height: var(--panel-size);
-    min-width: 113px;
-    min-height: 113px;
-    max-width: 500px;
+
+    max-width: 575px;
     max-height: 500px;
     background: #fff;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     overflow: hidden;
-    border: black 1px solid;
+    border: 1px solid black;
+    box-sizing: border-box;
+}
+
+
+.main-content {
+    display: flex;
+    flex-direction: row;
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
 }
 
 .camera-square {
@@ -122,10 +166,13 @@
 }
 
 .left-col {
-    width: 80%;
+    /* Same width as before main-square was widened (75% of a square): the extra width goes to
+       led-col. Keep the 1.15 in sync with .main-square width */
+    width: calc(75% / 1.15);
     height: 100%;
     display: flex;
     flex-direction: column;
+    min-width: 0;
 }
 
 .top-row {
@@ -189,15 +236,18 @@
 }
 
 .led-col {
-    min-width: 100px;
-    width: 25%;
+    min-width: 125px;
+    flex-shrink: 0;
+    /* What left-col leaves */
+    flex: 1 0 0;
     height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
     background: #eeeeee;
-    border-left: black 1px solid;
+    border-left: 1px solid black;
+    box-sizing: border-box;
 }
 
 .led-separator {
@@ -212,12 +262,106 @@
     align-items: center;
     justify-content: space-between;
     width: 80%;
+    margin-top: 10px;
+    gap: 4px;
+}
+
+/* LEDs and speed value never shrink: the label wraps instead */
+.joint-led-row > .status-led,
+.joint-led-row > .speed-level {
+    flex-shrink: 0;
 }
 
 .led-label {
-    flex: 1;
-    text-align: center;
-    font-size: 0.75rem;
+    flex: 1 1 0;
+    /* Allow the label to shrink below its longest word and wrap,
+       so the LED next to it always stays visible. */
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.1;
+    text-align: left;
+    font-size: 1.3rem;
     font-weight: bold;
     color: #374151;
 }
+
+/* Joint states, pushed to the bottom of the LED column */
+.joint-led-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin-top: auto;
+    padding-bottom: 8px;
+}
+
+.gripper-control {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+    padding: 6px 8px;
+    border-top: 1px solid black;
+    background: #eeeeee;
+    box-sizing: border-box;
+}
+
+.gripper-control label {
+    /* Only as wide as its text (led-label would share the row equally with the select): the
+       select takes the rest */
+    flex: 0 0 auto;
+    font-size: 1.4rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.gripper-control select {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 6px;
+    border: 1px solid #d1d5db;
+    border-radius: 5px;
+    background: white;
+    /* Same size as the label, so the text fills the select */
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* LED ring of the gripper, over the mode image: one LED on each side of a rectangle */
+.led-ring {
+    position: absolute;
+    left: 8%;
+    top: 8%;
+    z-index: 4;
+    width: clamp(60px, 24%, 108px);
+    aspect-ratio: 4 / 3;
+    border: 2px solid #374151;
+    border-radius: 8px;
+    /* Mid grey: colours (white, cyan, magenta, dark blue) stand out */
+    background: #7a7a7acc;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.ring-led {
+    position: absolute;
+    width: clamp(10px, 28%, 16px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    /* Switched off, dark so dim colours (e.g. dark blue) stay readable: the colour is drawn
+       over it by led_ring.js */
+    background-color: #333;
+    /* Black outline, kept when lit (led_ring.js draws the glow with box-shadow) */
+    box-sizing: border-box;
+    transform: translate(-50%, -50%);
+}
+
+/* Clockwise from the top, inside the rectangle near each side */
+.ring-led-0 { left: 50%; top: 22%; }
+.ring-led-1 { left: 80%; top: 50%; }
+.ring-led-2 { left: 50%; top: 78%; }
+.ring-led-3 { left: 20%; top: 50%; }
