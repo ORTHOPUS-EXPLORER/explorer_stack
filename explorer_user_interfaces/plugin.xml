@@ -47,4 +47,15 @@
       <statustip>Actuator Controller</statustip>
     </qtgui>
   </class>
+  <class name="Impedance Controller" type="rqt_armcontrol.rqt_impedancecontrol.RqtImpedanceController" base_class_type="rqt_gui_py::Plugin">
+    <description>rqt GUI plugin to tune each joint's impedance stiffness / damping live</description>
+    <qtgui>
+      <group>
+        <label>Custom</label>
+      </group>
+      <label>Impedance Controller</label>
+      <icon type="theme">applications-science</icon>
+      <statustip>Impedance Controller</statustip>
+    </qtgui>
+  </class>
 </library>
