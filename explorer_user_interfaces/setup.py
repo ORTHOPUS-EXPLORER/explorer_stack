@@ -26,6 +26,7 @@ setup(
             "rqt_armcontrol = rqt_armcontrol.rqt_armcontrol:main",
             "rqt_jointcontrol = rqt_armcontrol.rqt_jointcontrol:main",
             "rqt_actuatorcontrol = rqt_armcontrol.rqt_actuatorcontrol:main",
+            "rqt_impedancecontrol = rqt_armcontrol.rqt_impedancecontrol:main",
         ],
     },
 )
