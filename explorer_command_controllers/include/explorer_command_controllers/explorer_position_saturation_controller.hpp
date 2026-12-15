@@ -16,13 +16,17 @@
 namespace explorer_command_controllers
 {
 /**
- * Chainable controller placed between a position source and CustomController. The source is
- * either an upstream chained controller (qontrol_controller) writing the reference interfaces, or
- * a topic (~/position/commands, e.g. output_integrator) when not in chained mode.
+ * @brief Limits the distance between the position command and the measured position of each joint.
  *
- * It limits the distance between the position command and the measured joint position, which
- * happens when the robot is moved by hand while in impedance ("soft") mode. The saturation itself
- * is done by PositionSaturation; this class only moves values between ROS interfaces and it.
+ * This distance grows when the arm is pushed away from its command in impedance ("soft") mode, by
+ * hand or by contact. Limiting it limits how hard the arm pushes back.
+ *
+ * The controller sits between a position source and CustomController. The source is either:
+ * - an upstream controller (e.g. `qontrol_explorer`) writing the reference interfaces, in chained
+ *   mode
+ * - the `~/position/commands` topic (e.g. output_integrator), otherwise
+ *
+ * The saturation itself is computed by PositionSaturation. This class only connects it to ROS.
  */
 class PositionSaturationController : public controller_interface::ChainableControllerInterface
 {
@@ -33,6 +37,15 @@ public:
   EXPLORER_COMMAND_CONTROLLERS_PUBLIC
   controller_interface::CallbackReturn on_init() override;
 
+  /**
+   * @brief List the command interfaces to claim, named
+   *        `<chained_controller_name>/<joint>/<command_interface_name>`.
+   *
+   * They belong to the downstream controller (e.g. CustomController), not to the hardware, so that
+   * controller must be configured first.
+   *
+   * @return Individual configuration with the interface names.
+   */
   EXPLORER_COMMAND_CONTROLLERS_PUBLIC
   controller_interface::InterfaceConfiguration command_interface_configuration() const override;
 
@@ -43,6 +56,14 @@ public:
   controller_interface::CallbackReturn on_configure(
     const rclcpp_lifecycle::State& previous_state) override;
 
+  /**
+   * @brief Start from a clean state: earlier references and persistent offsets are forgotten.
+   *
+   * Nothing is commanded until a new reference is received.
+   *
+   * @param previous_state Lifecycle state before the transition (unused).
+   * @return Always SUCCESS.
+   */
   EXPLORER_COMMAND_CONTROLLERS_PUBLIC
   controller_interface::CallbackReturn on_activate(
     const rclcpp_lifecycle::State& previous_state) override;
@@ -51,15 +72,53 @@ public:
   controller_interface::CallbackReturn on_deactivate(
     const rclcpp_lifecycle::State& previous_state) override;
 
+  /**
+   * @brief Export one position reference interface per joint, named
+   *        `<joint>/<reference_interface_name>`, for an upstream controller to write to in chained
+   *        mode.
+   *
+   * @return The reference interfaces, backed by `reference_interfaces_`.
+   */
   EXPLORER_COMMAND_CONTROLLERS_PUBLIC
   std::vector<hardware_interface::CommandInterface> on_export_reference_interfaces() override;
+
+  /**
+   * @brief [real-time] Copy the last command of `~/position/commands` to the reference interfaces.
+   *
+   * Called at each cycle, before update_and_write_commands(), only when the controller isn't in
+   * chained mode.
+   *
+   * @param time Current time (unused).
+   * @param period Time since the last update (unused).
+   * @return Always OK.
+   */
   EXPLORER_COMMAND_CONTROLLERS_PUBLIC
   controller_interface::return_type update_reference_from_subscribers(
     const rclcpp::Time& time, const rclcpp::Duration& period) override;
+
+  /**
+   * @brief [real-time] Saturate the references and write them to the downstream controller.
+   *
+   * Called at each cycle, in chained mode or not. Changes to the saturation parameters are applied
+   * here, so they take effect without restarting the controller.
+   *
+   * @param time Current time (unused).
+   * @param period Time since the last update (unused).
+   * @return Always OK: a failed write only logs a warning.
+   */
   EXPLORER_COMMAND_CONTROLLERS_PUBLIC
   controller_interface::return_type update_and_write_commands(
     const rclcpp::Time& time, const rclcpp::Duration& period) override;
 
+  /**
+   * @brief Switch to or from chained mode.
+   *
+   * Earlier references and persistent offsets are forgotten, as they came from the previous
+   * position source.
+   *
+   * @param chained_mode true when an upstream controller now writes the references.
+   * @return Always true: switching is always accepted.
+   */
   bool on_set_chained_mode(bool chained_mode) override;
 
 private:
