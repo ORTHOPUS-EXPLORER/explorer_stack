@@ -11,6 +11,9 @@
 #include "explorer_msgs/msg/led_command.hpp"
 #include "explorer_user_interfaces_cpp/trajectory_manager.h"
 
+/// @file
+/// @brief Provides struct(s) and method(s) related to LEDs state mapping config
+
 namespace space_control
 {
 /**
@@ -21,11 +24,11 @@ namespace space_control
  */
 struct LedStatusConfig
 {
-  // Commands by retract status, READY excluded (the mode is shown then)
+  /// Commands by retract status, READY excluded (the mode is shown then)
   std::map<RetractStatus, explorer_msgs::msg::LedCommand> retract_status_commands;
-  // Commands by input device mode name (e.g. B1), shown while READY
+  /// Commands by input device mode name (e.g. B1), shown while READY
   std::unordered_map<std::string, explorer_msgs::msg::LedCommand> mode_commands;
-  // List the middle leds of each side
+  /// List the middle leds of each side
   std::vector<std::uint16_t> centered_leds;
 };
 

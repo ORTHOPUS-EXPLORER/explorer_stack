@@ -28,6 +28,9 @@
 
 using namespace std::chrono;
 
+/// @file
+/// @brief Provides a high level class that gathers all commands related features
+
 namespace space_control
 {
 /**
@@ -69,14 +72,13 @@ private:
 
   // Subscribers
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr q_current_sub_;
-  // Cartesian velocity command input
   rclcpp::Subscription<geometry_msgs::msg::TwistStamped>::SharedPtr cartesian_vel_sub_;
-  // Normalized gripper velocity input; sign is open/close, magnitude is speed
+  /// Normalized gripper velocity input; sign is open/close, magnitude is speed
   rclcpp::Subscription<std_msgs::msg::Float64>::SharedPtr gripper_vel_sub_;
-  // Normalized trajectory velocity input; sign is deploy (+) / retract (-), magnitude is speed.
-  // A non-zero value switches to trajectory mode on its own.
+  /// Normalized trajectory velocity input; sign is deploy (+) / retract (-), magnitude is speed.
+  /// A non-zero value switches to trajectory mode on its own.
   rclcpp::Subscription<std_msgs::msg::Float64>::SharedPtr trajectory_vel_sub_;
-  // Input device mode name, published continuously by the device
+  /// Input device mode name, published continuously by the device
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr mode_name_sub_;
 
   // Publishers
@@ -84,7 +86,7 @@ private:
   rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr reset_qp_solving_pub_;
   rclcpp::Publisher<std_msgs::msg::String>::SharedPtr retract_status_pub_;
   rclcpp::Publisher<std_msgs::msg::Int32>::SharedPtr speed_level_pub_;
-  // Speed-scaled relays of the input device commands
+  /// Speed-scaled relays of the input device commands
   rclcpp::Publisher<geometry_msgs::msg::TwistStamped>::SharedPtr cartesian_vel_pub_;
   rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr gripper_command_pub_;
   rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr ready_pub_;
@@ -105,48 +107,50 @@ private:
 
   enum class ControllerState
   {
-    DEFAULT_CONTROLLER,  // default controller used (forward_position_controller, explorer_custom_controller ... ?)
+    /// default controller used (forward_position_controller, explorer_custom_controller ... ?)
+    DEFAULT_CONTROLLER,
     SWITCHING_TO_TRAJ,
-    TRAJECTORY,  // joint_trajectory_controller
+    /// joint_trajectory_controller
+    TRAJECTORY,
     RESTORING_DEFAULT_CONTROLLER
   };
 
-  // Written from main thread and the detached switch_thread_
+  /// Written from main thread and the detached switch_thread_
   std::atomic<ControllerState> controller_state_{ControllerState::DEFAULT_CONTROLLER};
 
-  // Is trajectory mode enabled, only changed by setTrajectoryMode_()
+  /// Is trajectory mode enabled, only changed by setTrajectoryMode_()
   std::atomic<bool> trajectory_mode_{false};
 
-  // Trajectory movement input, speed-scaled value of the trajectory velocity topic.
-  // Falls back to 0 (hold) when stale.
+  /// Trajectory movement input, speed-scaled value of the trajectory velocity topic.
+  /// Falls back to 0 (hold) when stale.
   TimedInput trajectory_velocity_input_;
 
   std::atomic<bool> switch_in_progress_{false};
 
-  // Last retract status published, empty until the first publication
+  /// Last retract status published, empty until the first publication
   std::optional<RetractStatus> last_retract_status_;
 
-  // LED commands by robot status, empty when no LED status file is given (LEDs not commanded)
+  /// LED commands by robot status, empty when no LED status file is given (LEDs not commanded)
   std::optional<LedStatusConfig> led_status_config_;
-  // Last input device mode received, empty until the first one
+  /// Last input device mode received, empty until the first one arrives
   std::optional<std::string> mode_name_;
-  // Last LED command published, empty until the first publication
+  /// Last LED command published, empty until the first publication
   std::optional<explorer_msgs::msg::LedCommand> last_led_command_;
 
-  // Speed level, the speed factor applied to relayed commands is multiplier * level
   int min_speed_level_;
   int max_speed_level_;
+  /// Speed level, the speed factor applied to relayed commands is multiplier * level
   int speed_level_;
   double speed_level_multiplier_;
 
-  // Integrated gripper position, value sent to the gripper controller
+  /// Integrated gripper position, value sent to the gripper controller
   std_msgs::msg::Float64MultiArray gripper_command_;
-  // Last gripper velocity received, integrated by update_gripper_(). Falls back to 0 when stale.
+  /// Last gripper velocity received, integrated by update_gripper_(). Falls back to 0 when stale.
   TimedInput gripper_velocity_input_;
-  // Time of the previous update_gripper_() tick, the integration step is measured from it
+  /// Time of the previous update_gripper_() tick, the integration step is measured from it
   std::optional<rclcpp::Time> last_gripper_update_time_;
 
-  // Holds the controller-switch thread spawned in handle_controller_state_()
+  /// Holds the controller-switch thread spawned in handle_controller_state_()
   std::thread switch_thread_;
 
   sensor_msgs::msg::JointState current_pos_;
@@ -159,7 +163,7 @@ private:
 
   std::vector<size_t> joint_order_;
   space_control::JointMode mode_;
-  // Index of the first joint of Explorer robot (> 0 in case of wheelchair stack)
+  /// Index of the first joint of Explorer robot (> 0 in case of wheelchair stack)
   size_t explorer_joint_offset_ = 0;
 
   std::optional<double> j2_max_cached_;
@@ -186,17 +190,17 @@ private:
 
   void callback_gripper_velocity_(const std_msgs::msg::Float64& msg);
 
-  // Integrate the last gripper velocity into the position command, at a fixed rate
+  /// Integrate the last gripper velocity into the position command, at a fixed rate
   void update_gripper_();
 
-  // Publish the retract status, only when it changed (the topic is latched)
+  /// Publish the retract status, only when it changed (the topic is latched)
   void publish_retract_status_();
 
   void callback_trajectory_velocity_(const std_msgs::msg::Float64& msg);
 
   void callback_mode_name_(const std_msgs::msg::String& msg);
 
-  // Publish the LED command of the robot status, only when it changed (the topic is latched)
+  /// Publish the LED command of the robot status, only when it changed (the topic is latched)
   void publish_led_command_();
 
   void callback_set_speed_level_(
@@ -206,10 +210,10 @@ private:
   [[nodiscard]] double speed_factor_() const;
   [[nodiscard]] double fixed_speed_factor_() const;
 
-  // Enable/disable joint_trajectory_controller
+  /// Enable/disable joint_trajectory_controller
   void setTrajectoryMode_(bool enable);
 
-  // Drive the trajectory progress via trajectory_velocity_input_, while trajectory mode is enabled.
+  /// Drive the trajectory progress via trajectory_velocity_input_, while trajectory mode is enabled.
   void update_trajectory_();
 
   void handle_controller_state_();
@@ -221,10 +225,10 @@ private:
 
   void timer_callback_();
 
-  // Controllers are ready: joint states received and no controller switch in progress
+  //. Controllers are ready: joint states received and no controller switch in progress
   [[nodiscard]] bool is_ready_() const;
 
-  // Heartbeat, published at a fixed rate so subscribers can tell when this node is gone
+  /// Heartbeat, published at a fixed rate so subscribers can tell when this node is gone
   void publish_ready_();
 };
 

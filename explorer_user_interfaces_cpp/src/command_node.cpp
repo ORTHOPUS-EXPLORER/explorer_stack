@@ -37,12 +37,13 @@ CommandNode::CommandNode(rclcpp::Node::SharedPtr n)
 {
   RCLCPP_INFO(n->get_logger(), "CommandNode constructor");
 
+  // Parameter: sampling period
   n_->declare_parameter<double>("sampling_period", 0.01);
-  n_->declare_parameter<std::vector<std::string>>(
-    "default_controller_name_list", std::vector<std::string>());
-
   sampling_period_ = n_->get_parameter("sampling_period").as_double();
 
+  // Parameter: default_controller_name_list
+  n_->declare_parameter<std::vector<std::string>>(
+    "default_controller_name_list", std::vector<std::string>());
   default_controller_name_list_ =
     n_->get_parameter("default_controller_name_list").as_string_array();
   if (default_controller_name_list_.empty())
@@ -50,6 +51,7 @@ CommandNode::CommandNode(rclcpp::Node::SharedPtr n)
     throw std::runtime_error("Parameter 'default_controller_name_list' is required");
   }
 
+  // Parameters: trajectory / QP related
   n_->declare_parameter<std::string>("trajectory_file", "");
   n_->declare_parameter<bool>("active_trajectory", true);
   n_->declare_parameter<bool>("use_qp_inria", false);
@@ -70,6 +72,7 @@ CommandNode::CommandNode(rclcpp::Node::SharedPtr n)
 
   n_->get_parameter("use_qp_inria", use_qp_inria_);
 
+  // Parameter: led_status_file
   n_->declare_parameter<std::string>("led_status_file", "");
   const std::string led_status_file = n_->get_parameter("led_status_file").as_string();
   if (led_status_file.empty())
@@ -81,6 +84,7 @@ CommandNode::CommandNode(rclcpp::Node::SharedPtr n)
     led_status_config_ = load_led_status_config(led_status_file);
   }
 
+  // Parameters: speed related
   n_->declare_parameter<int>("min_speed_level", 1);
   n_->declare_parameter<int>("max_speed_level", 8);
   n_->declare_parameter<int>("default_speed_level", 4);
@@ -100,10 +104,10 @@ CommandNode::CommandNode(rclcpp::Node::SharedPtr n)
     max_speed_level_);
   speed_level_multiplier_ = n_->get_parameter("speed_level_multiplier").as_double();
 
-  // Half open
+  // Gripper half open
   gripper_command_.data = {0.5};
 
-  // Initialize subscribers and publishers
+  // Subscriber(s)
   q_current_sub_ = n_->create_subscription<sensor_msgs::msg::JointState>(
     "/joint_states", 10, std::bind(&CommandNode::callback_q_current_, this, std::placeholders::_1));
   cartesian_vel_sub_ = n_->create_subscription<geometry_msgs::msg::TwistStamped>(
@@ -119,6 +123,7 @@ CommandNode::CommandNode(rclcpp::Node::SharedPtr n)
     "command_node/mode_name", 10,
     std::bind(&CommandNode::callback_mode_name_, this, std::placeholders::_1));
 
+  // Publisher(s)
   trajectory_pub_ = n_->create_publisher<trajectory_msgs::msg::JointTrajectory>(
     "joint_trajectory_controller/joint_trajectory", 10);
   reset_qp_solving_pub_ =
@@ -137,6 +142,7 @@ CommandNode::CommandNode(rclcpp::Node::SharedPtr n)
   led_command_pub_ = n_->create_publisher<explorer_msgs::msg::LedCommand>(
     "/explorer_leds/command", explorer_leds::led_command_qos());
 
+  // Service(s)
   set_speed_level_srv_ = n_->create_service<explorer_msgs::srv::SetSpeedLevel>(
     "command_node/set_speed_level",
     std::bind(
@@ -148,7 +154,7 @@ CommandNode::CommandNode(rclcpp::Node::SharedPtr n)
   publish_retract_status_();
   speed_level_pub_->publish(std_msgs::msg::Int32().set__data(speed_level_));
 
-  // Timer callback
+  // Timer(s) callback
   timer_ = n_->create_wall_timer(
     std::chrono::duration<double>(sampling_period_),
     std::bind(&CommandNode::timer_callback_, this));

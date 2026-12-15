@@ -5,6 +5,9 @@
 
 #include "rclcpp/time.hpp"
 
+/// @file
+/// @brief Provides a class to help with timed input that should be reset after a timeout
+
 namespace space_control
 {
 /**
