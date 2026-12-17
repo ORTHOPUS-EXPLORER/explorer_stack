@@ -11,6 +11,9 @@
 #include <string>
 #include <vector>
 
+/// @file
+/// @brief Provides struct(s), enum(s), class(es) and method(s) regarding LEDs animation logic
+
 namespace explorer_leds
 {
 /// Colour sent to the LEDs, each component in [0, 1], w driving the white LED of RGBW strips
@@ -28,6 +31,7 @@ struct Rgbw
   bool operator!=(const Rgbw& other) const { return !(*this == other); }
 };
 
+/// Represents each LED mode available
 enum class LedMode
 {
   OFF,
@@ -41,8 +45,7 @@ enum class LedMode
   CHASE
 };
 
-/// Parse a mode name ("off", "solid", "fade_in", "fade_out", "blink", "alternate", "breathe",
-/// "flash_once", "chase")
+/// Parse a mode name
 [[nodiscard]] std::optional<LedMode> mode_from_string(const std::string& name);
 
 /// Highest speed of the repeating modes (blink, alternate, breathe, chase).
@@ -116,7 +119,10 @@ private:
   /// Colour of \p playing at \p now_seconds
   [[nodiscard]] static Rgbw compute_(const PlayingPattern& playing, double now_seconds);
 
+  /// Pattern playing when no flash is, and the one resumed after a flash (OFF until set)
   PlayingPattern base_;
+  /// flash_once playing over base_, if any. Stays on only once,
+  /// until a new flash replaces it or a new base pattern cancels it.
   std::optional<PlayingPattern> flash_;
 };
 }  // namespace explorer_leds

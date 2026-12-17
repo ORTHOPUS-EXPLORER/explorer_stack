@@ -20,6 +20,9 @@
 #include "explorer_msgs/msg/led_state.hpp"
 #include "std_msgs/msg/bool.hpp"
 
+/// @file
+/// @brief Pure ROS Node for LED management
+
 namespace explorer_leds
 {
 /// Creates the driver of the strip described by its config
@@ -81,16 +84,16 @@ private:
   rclcpp::Publisher<explorer_msgs::msg::LedState>::SharedPtr state_pub_;
   rclcpp::TimerBase::SharedPtr update_timer_;
 
-  // Disabled when <= 0
+  /// Disabled when <= 0
   double watchdog_timeout_seconds_;
 
-  // Empty when the strip config is invalid
+  /// Empty when the strip config is invalid
   std::unique_ptr<LedController> controller_;
   rclcpp::Time last_heartbeat_time_;
   bool robot_ready_ = true;
-  // Whether the last update found communication lost, to log only changes
+  /// Whether the last command sent ended as communication lost
   bool communication_lost_ = false;
-  // Last state published, empty before the first publication
+  /// Last state published, empty before the first publication
   std::optional<explorer_msgs::msg::LedState> last_state_;
 };
 }  // namespace explorer_leds

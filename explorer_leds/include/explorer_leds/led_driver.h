@@ -12,6 +12,9 @@
 
 #include "explorer_leds/led_animation.h"
 
+/// @file
+/// @brief Virtual class for LEDs communication / control
+
 namespace explorer_leds
 {
 /// Sends colours to the LED hardware. Abstract so the controller can be tested with a fake one.

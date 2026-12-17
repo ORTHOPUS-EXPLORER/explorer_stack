@@ -12,6 +12,9 @@
 #include "explorer_leds/led_driver.h"
 #include "explorer_leds/led_strip_config.h"
 
+/// @file
+/// @brief Provides a LED driver for Radxa Zero 3W SPI / SK6812 LED strip
+
 namespace explorer_leds
 {
 /// Drives the SK6812 LED strip wired to the Radxa Zero 3W SPI
@@ -29,6 +32,7 @@ public:
   /// Open the SPI device and configure it for the strip
   [[nodiscard]] std::optional<std::string> open() override;
 
+  /// Close SPI communication
   void close() override;
 
   /// \p frame is cut or padded with off LEDs to the strip LED count
@@ -39,7 +43,7 @@ private:
   [[nodiscard]] bool write_bytes_(const std::vector<std::uint8_t>& bytes) const;
 
   LedStripConfig config_;
-  // SPI device file descriptor, -1 when closed
+  /// SPI device file descriptor, -1 when closed
   int fd_ = -1;
 };
 }  // namespace explorer_leds

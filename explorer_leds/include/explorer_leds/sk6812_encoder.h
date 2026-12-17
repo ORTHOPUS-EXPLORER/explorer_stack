@@ -11,6 +11,9 @@
 
 #include "explorer_leds/led_animation.h"
 
+/// @file
+/// @brief Provides constant(s) and method(s) regarding SK6812 communication
+
 namespace explorer_leds
 {
 /// SPI clock driving a SK6812 strip: 4 SPI bits per LED bit at the SK6812 800 kHz rate

@@ -8,6 +8,9 @@
 
 #include "explorer_leds/led_driver.h"
 
+/// @file
+/// @brief Provides a LED driver to uses in simulation
+
 namespace explorer_leds
 {
 /// Driver without hardware, for simulation: always opens, accepts every frame and sends it nowhere
