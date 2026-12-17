@@ -39,7 +39,11 @@ class WebGUINode(Node):
         self.get_logger().info("Web GUI node initialized")
 
     def _run_server(self):
-        """Run the FastAPI server in its own event loop"""
+        """Run the FastAPI server in its own event loop
+
+        A server failing to start (e.g. port already in use) is only logged: the node keeps
+        running without GUI.
+        """
         try:
             # Run the server
             uvicorn.run(
