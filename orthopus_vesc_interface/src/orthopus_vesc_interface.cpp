@@ -14,6 +14,8 @@ using namespace hardware_interface;
 namespace orthopus_ros
 {
 
+/// Parse `str` as a T with operator>>.
+/// @return the parsed value, or `def_v` if parsing fails. Trailing characters are ignored.
 template <typename T>
 T from_str(const std::string& str, const T& def_v)
 {
@@ -175,6 +177,8 @@ CallbackReturn VESCInterface::on_init(const HardwareComponentInterfaceParams& pa
       rclcpp::get_logger("VESCInterface"), "Timeout waiting for VESC '%d'. Abort", board_id);
     return CallbackReturn::ERROR;
   }
+  // Board terminal output: logged, or captured for the `~/command` service response while a
+  // capture window is open (see print_buf_* members). Runs in the CAN RX thread.
   vesc_dev_->print_hdlr_ = [&](const std::string& s) -> void
   {
     const auto now = rclcpp::Clock().now();
@@ -186,7 +190,7 @@ CallbackReturn VESCInterface::on_init(const HardwareComponentInterfaceParams& pa
         print_buf_.emplace_back(printMsg_t{now, s});
       }
       else
-        print_buf_duration_ *= 0.0;
+        print_buf_duration_ *= 0.0;  // Window expired: close it (and drop this late line)
       return;
     }
     RCLCPP_INFO(rclcpp::get_logger("VESCInterface"), "[%s] <= %s", name_.c_str(), s.c_str());
@@ -433,6 +437,8 @@ CallbackReturn VESCInterface::on_configure(
 
   cmd_srv_ = get_node()->create_service<orthopus_vesc_interfaces::srv::Cmd>(
     "~/command",
+    // Open a capture window of `wait_for_ms`, send the command (sendCmd blocks for that time)
+    // and return the lines the board printed meanwhile.
     [this](
       const std::shared_ptr<orthopus_vesc_interfaces::srv::Cmd::Request> req,
       std::shared_ptr<orthopus_vesc_interfaces::srv::Cmd::Response> resp)
@@ -769,6 +775,7 @@ CallbackReturn VESCInterface::wait_can_data_()
   const auto now = vescpp::Time::now();
   while (true)
   {
+    // `now` is fixed at the start: accept a measure received at most 10 ms before the call
     if ((now - vesc_dev_->_meas_last_tp) < 10ms)
     {
       //RCLCPP_INFO(rclcpp::get_logger("VESCInterface"), "[%s] Got a fresh Meas! Marching on !",name_.c_str());
