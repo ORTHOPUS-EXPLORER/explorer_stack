@@ -6,18 +6,39 @@
 #include <string>
 #include <vector>
 
+/// @file
+/// @brief Finds which robot publishes the joint states (Explorer alone or on the wheelchair) and
+/// where each joint is in them
+
 namespace space_control
 {
+/// Robot the joint states come from
 enum class JointMode
 {
+  /// No configuration matches
   INVALID,
+  /// Explorer arm alone
   EXPLORER,
+  /// Explorer arm on the wheelchair
   FULL
 };
 
+/**
+  * \brief Maps the joints of a sensor_msgs/JointState to a fixed order, whatever the order they are
+  * published in.
+  *
+  * The mimic joints of the gripper may be missing from the joint states (depends on the
+  * hardware / simulation setup): they are then mapped to fallback_joint_name.
+  */
 class JointModeResolver
 {
 public:
+  /**
+    * \param expected_names_explorer Explorer joints, in the order build_joint_order() gives them
+    * \param expected_names_wheelchair wheelchair joints, put before the Explorer ones in FULL mode
+    * \param mimic_joint_names joints of expected_names_explorer allowed to be missing
+    * \param fallback_joint_name joint used in place of a missing mimic joint
+    */
   JointModeResolver(
     std::vector<std::string> expected_names_explorer =
       {"joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6",
@@ -38,6 +59,15 @@ public:
   {
   }
 
+  /**
+    * \brief Robot "setup" matching the joint names of a joint state message.
+    *
+    * EXPLORER needs every Explorer joint (mimic ones excepted) and no wheelchair joint, FULL needs
+    * them all. Only part of the wheelchair joints is INVALID.
+    * \param msg_names joint names of the joint state message
+    * \param logger logger the result is logged with
+    * \param log_tag prefix of the log messages, e.g. the node name
+    */
   JointMode detect_mode(
     const std::vector<std::string>& msg_names, const rclcpp::Logger& logger,
     const std::string& log_tag) const
@@ -85,6 +115,22 @@ public:
     }
   }
 
+  /**
+    * \brief Fill \p joint_order with the index in \p msg_names of each expected joint.
+    *
+    * FULL: wheelchair joints first, then the Explorer ones, so the Explorer joints start at
+    * expected_names_wheelchair().size(). EXPLORER: Explorer joints only. A missing mimic joint
+    * gets the index of fallback_joint_name.
+    *
+    * \p mode must come from detect_mode() on the same \p msg_names: the wheelchair joints are
+    * not checked again here.
+    * \param mode robot configuration, false if INVALID
+    * \param msg_names joint names of the joint state message
+    * \param joint_order indices into \p msg_names, cleared first (also on failure)
+    * \param logger logger the problems are logged with
+    * \param log_tag prefix of the log messages, e.g. the node name
+    * \return false if a joint (or a mimic joint and its fallback) is missing
+    */
   bool build_joint_order(
     JointMode mode, const std::vector<std::string>& msg_names, std::vector<size_t>& joint_order,
     const rclcpp::Logger& logger, const std::string& log_tag) const
@@ -147,11 +193,13 @@ public:
     return true;
   }
 
+  /// Explorer joints, in joint_order order
   const std::vector<std::string>& expected_names_explorer() const
   {
     return expected_names_explorer_;
   }
 
+  /// Wheelchair joints, in joint_order order (FULL mode)
   const std::vector<std::string>& expected_names_wheelchair() const
   {
     return expected_names_wheelchair_;
