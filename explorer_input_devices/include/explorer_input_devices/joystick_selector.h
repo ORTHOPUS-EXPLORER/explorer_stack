@@ -13,10 +13,13 @@
 #include "geometry_msgs/msg/twist_stamped.hpp"
 #include "std_msgs/msg/bool.hpp"
 
+/// @file
+/// @brief Logic regarding which joystick is currently used (physical vs virtual)
+
 namespace input_device
 {
 /**
-  * \brief Chooses between the physical and the virtual joystick command.
+  * @brief Chooses between the physical and the virtual joystick command.
   *
   * Both joysticks publish a Cartesian velocity on their own topic; this class forwards
   * exactly one of them to the unified topic command_node listens to.
@@ -31,7 +34,7 @@ class JoystickSelector
 {
 public:
   /**
-    * \param node ROS node
+    * @param node ROS node
     */
   explicit JoystickSelector(rclcpp::Node::SharedPtr node);
 
@@ -83,22 +86,26 @@ private:
 
   rclcpp::Node::SharedPtr node_;
 
+  // Subscribers
   rclcpp::Subscription<geometry_msgs::msg::TwistStamped>::SharedPtr physical_command_sub_;
   rclcpp::Subscription<geometry_msgs::msg::TwistStamped>::SharedPtr virtual_command_sub_;
   rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr physical_active_sub_;
+
+  // Publishers
   rclcpp::Publisher<geometry_msgs::msg::TwistStamped>::SharedPtr selected_command_pub_;
 
   rclcpp::TimerBase::SharedPtr watchdog_timer_;
 
-  // How long an input received is "eligible" to be transmitted.
+  /// How long an input received is "eligible" to be transmitted.
   double input_timeout_seconds_;
-  // Velocity magnitude above which an input counts as being used.
+  /// Velocity magnitude above which an input counts as being used.
   double activity_threshold_;
-  // How long the physical joystick keeps priority after it was last handled.
+  /// How long the physical joystick keeps priority after it was last handled.
   double physical_hold_seconds_;
 
-  // Guards everything below: written from both subscriptions and the watchdog timer.
+  /// Guards everything below: written from both subscriptions and the watchdog timer.
   mutable std::mutex mutex_;
+
   InputState physical_joystick_;
   InputState virtual_joystick_;
   bool physical_active_seen_ = false;
