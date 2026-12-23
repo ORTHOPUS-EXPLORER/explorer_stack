@@ -12,7 +12,7 @@ class JointControl final
 public:
   JointControl(rclcpp::Node::SharedPtr n) : n_(n)
   {
-    auto debug_enabled = n_->get_parameter("debug").as_bool();
+    auto debug_enabled = n_->declare_parameter<bool>("debug", false);
     if (debug_enabled)
     {
       if (rcutils_logging_set_logger_level(n_->get_logger().get_name(), RCUTILS_LOG_SEVERITY_DEBUG) != RCUTILS_RET_OK)
