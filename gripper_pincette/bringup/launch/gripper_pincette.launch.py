@@ -128,6 +128,15 @@ def generate_launch_description():
         condition=IfCondition(gui),
     )
 
+    clock_bridge = Node(
+        package="ros_gz_bridge",
+        executable="parameter_bridge",
+        arguments=[
+            "/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock"
+        ],
+        output="screen",
+    )
+
 
     nodes = [
         ignition,
@@ -136,6 +145,7 @@ def generate_launch_description():
         joint_state_broadcaster_spawner,
         joint_trajectory_controller_spawner,
         rviz_node,
+        clock_bridge,
     ]
 
     
