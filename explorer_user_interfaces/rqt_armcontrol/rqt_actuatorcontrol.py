@@ -8,22 +8,15 @@ import os
 import sys
 
 import yaml
-
 from ament_index_python import get_resource
-
-
 from python_qt_binding import loadUi
 from python_qt_binding.QtWidgets import QWidget
 
 # pylint: enable=no-name-in-module,import-error
-
 from rqt_gui.main import Main
-
 from rqt_gui_py.plugin import Plugin
-
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Float64, Float64MultiArray
-
 
 
 class RqtActuatorController(Plugin):
@@ -36,8 +29,9 @@ class RqtActuatorController(Plugin):
         self.subscription = None
 
         # only declare the parameter if running standalone or it's the first instance
-        if self._context.serial_number() <= 1:
+        if not self._context.node.has_parameter("title"):
             self._context.node.declare_parameter("title", "Actuator Controller")
+
         self.title = self._context.node.get_parameter("title").value
 
         self._widget = QWidget()

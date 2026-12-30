@@ -30,9 +30,12 @@ class RqtJointController(Plugin):
         self.subscription = None
 
         # only declare the parameter if running standalone or it's the first instance
-        if self._context.serial_number() <= 1:
-            self._context.node.declare_parameter("title", "Joint Controller")
-        self.title = self._context.node.get_parameter("title").value
+        if not self._context.node.has_parameter("jointcontrol_title"):
+            self._context.node.declare_parameter(
+                "jointcontrol_title", "Joint Controller"
+            )
+
+        self.title = self._context.node.get_parameter("jointcontrol_title").value
 
         self._widget = QWidget()
         self.setObjectName(self.title)
