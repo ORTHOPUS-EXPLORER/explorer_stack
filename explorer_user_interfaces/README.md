@@ -48,15 +48,15 @@ Three control modes are available:
 
 ![Actuator Control](images/actuator_control.png)
 
-### Launching rqt
+## Usage
+
+### Launching via rqt_gui
 
 Run rqt:
 
 ```bash
 ros2 run rqt_gui rqt_gui
 ```
-
-### Loading the Explorer plugins
 
 Once rqt is running, load the desired interface from the menu:
 
@@ -68,3 +68,10 @@ Three interfaces are available:
 - **Joint Controller:** Individual control of each Explorer joint.
 - **Actuator Controller:** Individual actuator control in velocity, position or torque mode.
 
+### Launch directly with ros2 run
+
+You can directly launch a rqt GUI via the command:
+
+```bash
+ros2 run explorer_user_interfaces rqt_jointcontrol
+```
