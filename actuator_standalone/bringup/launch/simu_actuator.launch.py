@@ -15,7 +15,6 @@ from launch.substitutions import (
     PathJoinSubstitution,
 )
 from launch_ros.actions import Node
-from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
 
 
@@ -60,6 +59,23 @@ def generate_launch_description():
         launch_arguments={"gz_args": "-g -v4 "}.items(),
     )
 
+    # Get URDF via xacro
+    robot_description_content = Command(
+        [
+            PathJoinSubstitution([FindExecutable(name="xacro")]),
+            " ",
+            PathJoinSubstitution(
+                [
+                    FindPackageShare("ros2_control_actuator"),
+                    "description/urdf",
+                    "actuator.urdf.xacro",
+                ]
+            ),
+            " ",
+            "use_ignition:=true",
+        ]
+    )
+    robot_description = {"robot_description": robot_description_content}
 
     rviz_config_file = PathJoinSubstitution(
         [
@@ -73,30 +89,8 @@ def generate_launch_description():
         package="robot_state_publisher",
         executable="robot_state_publisher",
         output="screen",
-        parameters=[
-            # Use xacro to get URDF
-            {
-                "robot_description": ParameterValue(
-                   Command(
-                       [
-                           PathJoinSubstitution([FindExecutable(name="xacro")]),
-                           " ",
-                               PathJoinSubstitution(                                   [
-                                   FindPackageShare("ros2_control_actuator"),
-                                   "description/urdf",
-                                   "actuator.urdf.xacro",
-                               ]
-                            ),
-                            " ",
-                            "use_ignition:=true",
-                       ]
-                   ),
-                   value_type=str,
-                )
-           },
-           {"use_sim_time": use_sim_time},
-       ],
-   )
+        parameters=[robot_description],
+    )
 
     gz_spawn_entity = Node(
         package="ros_gz_sim",
@@ -153,15 +147,6 @@ def generate_launch_description():
         condition=IfCondition(gui),
     )
 
-    clock_bridge = Node(
-        package="ros_gz_bridge",
-        executable="parameter_bridge",
-        arguments=[
-            "/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock"
-        ],
-        output="screen",
-    )
-
     # Declare GUI controller node
     gui_control_node = Node(
         package="explorer_user_interfaces",
@@ -211,7 +196,6 @@ def generate_launch_description():
         gz_spawn_entity,
         joy_node,
         gui_control_node,
-        clock_bridge,
     ]
 
     return LaunchDescription(declared_arguments + nodes + register_event_handler)
