@@ -27,13 +27,13 @@ ros2 launch explorer_description view_explorer.launch.py
 
 ### Select robot configuration
 
-**POC1 (default):**
+**POC1:**
 
 ```bash
 ros2 launch explorer_description view_explorer.launch.py use_POC2:=false
 ```
 
-**POC2:**
+**POC2 (default):**
 
 ```bash
 ros2 launch explorer_description view_explorer.launch.py use_POC2:=true
