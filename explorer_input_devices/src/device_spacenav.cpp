@@ -8,7 +8,7 @@
 #include "explorer_input_devices/spacenav_config.h"
 #include "rclcpp/rclcpp.hpp"
 
-namespace input_device
+namespace explorer_input_devices
 {
 DeviceSpacenav::DeviceSpacenav(rclcpp::Node::SharedPtr node)
 : Device(
@@ -175,9 +175,9 @@ void DeviceSpacenav::update_gripper_command_()
   publish_gripper_velocity_(gripper_velocity);
 }
 
-}  // namespace input_device
+}  // namespace explorer_input_devices
 
-using namespace input_device;
+using namespace explorer_input_devices;
 
 int main(int argc, char** argv)
 {

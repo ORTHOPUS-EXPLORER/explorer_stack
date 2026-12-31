@@ -10,7 +10,7 @@
 
 #include "rclcpp/rclcpp.hpp"
 
-namespace input_device
+namespace explorer_input_devices
 {
 DeviceJoystick::DeviceJoystick(rclcpp::Node::SharedPtr n)
 : Device(n, "joy", [this](const sensor_msgs::msg::Joy::SharedPtr msg) { callback_joy_(*msg); })
@@ -776,14 +776,14 @@ void DeviceJoystick::trajectory_control_(const AxisInfo& axis_info)
 {
   trajectory_vel_ = read_axis_value_(axis_info);
 }
-}  // namespace input_device
+}  // namespace explorer_input_devices
 
 int main(int argc, char** argv)
 {
   rclcpp::init(argc, argv);
 
   auto node = std::make_shared<rclcpp::Node>("device_joystick");
-  input_device::DeviceJoystick device(node);
+  explorer_input_devices::DeviceJoystick device(node);
 
   rclcpp::spin(node);
   rclcpp::shutdown();

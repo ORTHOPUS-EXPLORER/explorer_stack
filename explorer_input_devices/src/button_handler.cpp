@@ -1,6 +1,6 @@
 #include "explorer_input_devices/button_handler.h"
 
-namespace input_device
+namespace explorer_input_devices
 {
 void ButtonHandler::init(int threshold_ms) { threshold_ms_ = threshold_ms; }
 
@@ -52,4 +52,4 @@ bool ButtonHandler::is_long_click()
 
   return val;
 }
-}  // namespace input_device
+}  // namespace explorer_input_devices

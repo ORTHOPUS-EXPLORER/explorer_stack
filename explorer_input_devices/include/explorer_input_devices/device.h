@@ -14,7 +14,7 @@
 #include "sensor_msgs/msg/joy.hpp"
 #include "std_msgs/msg/float64.hpp"
 
-namespace input_device
+namespace explorer_input_devices
 {
 /**
   * \brief Abstract interface for devices implementation
@@ -67,6 +67,6 @@ private:
   // Last gripper velocity sent (needed to prevent repeated zeros)
   double last_gripper_velocity_ = 0.0;
 };
-}  // namespace input_device
+}  // namespace explorer_input_devices
 
 #endif

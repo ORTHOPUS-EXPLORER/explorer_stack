@@ -6,17 +6,17 @@
 #ifndef EXPLORER_INPUT_DEVICES_DEVICE_SPACENAV_H
 #define EXPLORER_INPUT_DEVICES_DEVICE_SPACENAV_H
 
+#include <explorer_input_devices/device.h>
+
 #include <rclcpp/rclcpp.hpp>
 
 #include "geometry_msgs/msg/twist_stamped.hpp"
 #include "sensor_msgs/msg/joy.hpp"
 #include "std_msgs/msg/int64.hpp"
 
-#include <explorer_input_devices/device.h>
-
-namespace input_device
+namespace explorer_input_devices
 {
-  using SelectCallback = std::function<void(const std_msgs::msg::Int64::SharedPtr)>;
+using SelectCallback = std::function<void(const std_msgs::msg::Int64::SharedPtr)>;
 
 /**
  * \brief Handle spacenav input device to control the robot
@@ -46,10 +46,11 @@ private:
   void callback_joy_(const sensor_msgs::msg::Joy::SharedPtr msg);
   void callback_spacemouse_select_(const std_msgs::msg::Int64::SharedPtr msg);
   void process_buttons_(const sensor_msgs::msg::Joy::SharedPtr msg);
-  void debounce_buttons_(const sensor_msgs::msg::Joy::SharedPtr &msg, const int button_id, rclcpp::Time& debounce_timer_ptr,
-                        int& button_value_ptr);
+  void debounce_buttons_(
+    const sensor_msgs::msg::Joy::SharedPtr& msg, const int button_id,
+    rclcpp::Time& debounce_timer_ptr, int& button_value_ptr);
   void update_gripper_command_();
   void update_control_mode_();
 };
-}
+}  // namespace explorer_input_devices
 #endif

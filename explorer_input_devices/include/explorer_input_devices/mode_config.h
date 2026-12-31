@@ -16,7 +16,7 @@
 /*
  * Data model and parser for the joystick mode configuration YAML (config_mode_*.yaml).
  */
-namespace input_device
+namespace explorer_input_devices
 {
 // Indicates a physical stick axis
 // (NONE means an axis entry is declared but inactive)
@@ -127,6 +127,6 @@ bool validate_mode_data(
 
 ButtonMode* find_mode_by_control_name(ModeData& data, ControlName control_name);
 
-}  // namespace input_device
+}  // namespace explorer_input_devices
 
 #endif

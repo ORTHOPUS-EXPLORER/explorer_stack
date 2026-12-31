@@ -9,7 +9,7 @@
 #include <cmath>
 #include <utility>
 
-namespace input_device
+namespace explorer_input_devices
 {
 JoystickSelector::JoystickSelector(rclcpp::Node::SharedPtr node) : node_(std::move(node))
 {
@@ -202,14 +202,14 @@ std::string JoystickSelector::to_string(SelectedInput selected)
   }
   return "unknown";
 }
-}  // namespace input_device
+}  // namespace explorer_input_devices
 
 int main(int argc, char** argv)
 {
   rclcpp::init(argc, argv);
 
   auto node = std::make_shared<rclcpp::Node>("joystick_selector");
-  input_device::JoystickSelector joystick_selector(node);
+  explorer_input_devices::JoystickSelector joystick_selector(node);
 
   rclcpp::spin(node);
   rclcpp::shutdown();

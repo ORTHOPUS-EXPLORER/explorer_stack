@@ -27,7 +27,7 @@
 #include "std_msgs/msg/string.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
 
-namespace input_device
+namespace explorer_input_devices
 {
 /**
  * \brief Physical joystick device
@@ -159,6 +159,6 @@ private:
 
   geometry_msgs::msg::Pose x_current_;
 };
-}  // namespace input_device
+}  // namespace explorer_input_devices
 
 #endif

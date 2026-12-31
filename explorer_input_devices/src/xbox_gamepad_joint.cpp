@@ -1,6 +1,6 @@
 #include "explorer_input_devices/xbox_gamepad_joint.h"
 
-namespace space_control
+namespace explorer_input_devices
 {
 JoystickInput::JoystickInput(rclcpp::Node::SharedPtr n) : n_(n)
 {
@@ -48,9 +48,9 @@ void JoystickInput::callback_input(const sensor_msgs::msg::Joy& msg)
 
   dq_pub_->publish(dq_);
 }
-}  // namespace space_control
+}  // namespace explorer_input_devices
 
-using namespace space_control;
+using namespace explorer_input_devices;
 int main(int argc, char* argv[])
 {
   rclcpp::init(argc, argv);

@@ -9,7 +9,7 @@
 
 #include "rclcpp/rclcpp.hpp"
 
-namespace input_device
+namespace explorer_input_devices
 {
 Device::Device(
   rclcpp::Node::SharedPtr n, const std::string& joystick_topic, JoystickCallback joystick_callback)
@@ -53,4 +53,4 @@ void Device::publish_gripper_velocity_(double velocity)
 
   gripper_velocity_pub_->publish(std_msgs::msg::Float64().set__data(velocity));
 }
-}  // namespace input_device
+}  // namespace explorer_input_devices

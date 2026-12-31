@@ -11,7 +11,7 @@
 
 #include "yaml-cpp/yaml.h"
 
-namespace input_device
+namespace explorer_input_devices
 {
 namespace
 {
@@ -324,4 +324,4 @@ ButtonMode* find_mode_by_control_name(ModeData& data, ControlName control_name)
 
   return nullptr;
 }
-}  // namespace input_device
+}  // namespace explorer_input_devices

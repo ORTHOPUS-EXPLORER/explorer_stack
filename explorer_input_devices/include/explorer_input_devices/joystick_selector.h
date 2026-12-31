@@ -13,7 +13,7 @@
 #include "geometry_msgs/msg/twist_stamped.hpp"
 #include "std_msgs/msg/bool.hpp"
 
-namespace input_device
+namespace explorer_input_devices
 {
 /**
   * \brief Chooses between the physical and the virtual joystick command.
@@ -105,6 +105,6 @@ private:
   rclcpp::Time last_physical_active_time_;
   SelectedInput selected_input_ = SelectedInput::NONE;
 };
-}  // namespace input_device
+}  // namespace explorer_input_devices
 
 #endif
