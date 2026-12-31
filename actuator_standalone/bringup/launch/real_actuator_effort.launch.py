@@ -75,7 +75,7 @@ def generate_launch_description():
             PathJoinSubstitution(
                 [FindPackageShare("ros2_control_actuator"), "description/urdf", "actuator.urdf.xacro"]
             ),
-            " use_ignition:=false",
+            " simulation:=false",
             " use_actuator_interface:=",use_actuator_interface,
             " can_port:=",can_port, 
             " can_id:=",can_id, 

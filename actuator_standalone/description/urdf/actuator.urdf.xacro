@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://wiki.ros.org/xacro" name="actuator">
-  <xacro:arg name="use_ignition" default="false" />
+  <xacro:arg name="simulation" default="false" />
   <xacro:arg name="use_actuator_interface" default="false" />
   <xacro:arg name="can_port" default="vxcan1" />
   <xacro:arg name="can_id" default="17" />
@@ -27,7 +27,7 @@
  <xacro:include filename="$(find ros2_control_actuator)/description/ros2_control/actuator.ros2_control.xacro" />
   <xacro:actuator_ros2_control 
     name="actuator"
-    use_ignition="$(arg use_ignition)"
+    simulation="$(arg simulation)"
     can_port="$(arg can_port)"
     can_id="$(arg can_id)"
     host_id="$(arg host_id)"
@@ -36,7 +36,7 @@
     aux_servo_stream_rate="$(arg aux_servo_stream_rate)" 
   />
 
-  <xacro:if value="$(arg use_ignition)">
+  <xacro:if value="$(arg simulation)">
     <!-- Import Gazebo definitions + plugin -->
     <xacro:include filename="$(find ros2_control_actuator)/description/gazebo/actuator.gazebo.xacro" />
     <xacro:actuator_gazebo/>

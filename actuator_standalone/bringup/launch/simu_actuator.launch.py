@@ -40,7 +40,7 @@ def generate_launch_description():
         )
     )
 
-    ignition_server = IncludeLaunchDescription(
+    gz_server = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             [FindPackageShare("ros_gz_sim"), "/launch/gz_sim.launch.py"]
         ),
@@ -53,7 +53,7 @@ def generate_launch_description():
         }.items(),
     )
 
-    ignition_client = IncludeLaunchDescription(
+    gz_client = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             [FindPackageShare("ros_gz_sim"), "/launch/gz_sim.launch.py"]
         ),
@@ -88,7 +88,7 @@ def generate_launch_description():
                                ]
                             ),
                             " ",
-                            "use_ignition:=true",
+                            "simulation:=true",
                        ]
                    ),
                    value_type=str,
@@ -205,8 +205,8 @@ def generate_launch_description():
     )
 
     nodes = [
-        ignition_server,
-        ignition_client,
+        gz_server,
+        gz_client,
         node_robot_state_publisher,
         gz_spawn_entity,
         joy_node,
