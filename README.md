@@ -63,7 +63,7 @@ ip link set can0 txqueuelen 100
 
 2. Launch with default parameter
 ```
-ros2 launch explorer_user_interfaces_cpp mode_0.launch.py
+ros2 launch explorer_bringup mode_0.launch.py
 ```
 
 
@@ -79,7 +79,7 @@ ip link set mtu 16 up dev vcan0
 
 2. Launch with can_port parameter set
 ```
-ros2 launch explorer_user_interfaces_cpp mode_0.launch.py can_port:=vcan0
+ros2 launch explorer_bringup mode_0.launch.py can_port:=vcan0
 ```
 
 ### Launch files
@@ -87,7 +87,7 @@ ros2 launch explorer_user_interfaces_cpp mode_0.launch.py can_port:=vcan0
 Several other launch files are worth mentioning / using (format: package  launch_file):
 - GUI with cartesian control: explorer_bringup cartesian_control.launch.py
 - GUI with joints control: explorer_bringup joint_control.launch.py
-- Mode 0 but with impedance control controller enabled: explorer_user_interfaces_cpp mode_0_impedance.launch.py
+- Mode 0 but with impedance control controller enabled: explorer_bringup mode_0_impedance.launch.py
 
 ## Impedance control
 
@@ -122,7 +122,7 @@ ros2 launch explorer_bringup custom_controller_joint_control.launch.py
 ```
 or
 ```
-ros2 launch explorer_user_interfaces_cpp mode_0_impedance.launch.py
+ros2 launch explorer_bringup mode_0_impedance.launch.py
 ```
 
 2. Deploy the robot (for mode_0 example) in position mode (default mode)

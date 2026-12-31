@@ -99,14 +99,6 @@ install(DIRECTORY
 if(BUILD_TESTING)
   find_package(ament_cmake_ros REQUIRED)
   find_package(ament_cmake_gtest REQUIRED)
-  find_package(ament_cmake_pytest REQUIRED)
-  find_package(launch_testing_ament_cmake REQUIRED)
-
-  ## Helper function
-  function(add_ros_isolated_launch_test path)
-    set(RUNNER "${ament_cmake_ros_DIR}/run_test_isolated.py")
-    add_launch_test("${path}" RUNNER "${RUNNER}" ${ARGN})
-  endfunction()
 
   ## UNIT TESTS
   ament_add_ros_isolated_gtest(test_led_status_config test/test_led_status_config.cpp)
@@ -116,10 +108,6 @@ if(BUILD_TESTING)
 
   ament_add_ros_isolated_gtest(test_timed_input test/test_timed_input.cpp)
   target_link_libraries(test_timed_input timed_input)
-
-  ## LAUNCH & E2E TESTS
-  add_ros_isolated_launch_test(test/launch/test_mode_0.py)
-  add_ros_isolated_launch_test(test/launch/test_mode_0_impedance.py)
   
 endif()
 

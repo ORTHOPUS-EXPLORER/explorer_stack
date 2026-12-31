@@ -29,6 +29,8 @@ if(BUILD_TESTING)
 
   ## LAUNCH & E2E TESTS
   add_ros_isolated_launch_test(test/launch/test_custom_controller_joint_control.py)
+  add_ros_isolated_launch_test(test/launch/test_mode_0.py)
+  add_ros_isolated_launch_test(test/launch/test_mode_0_impedance.py)
   
 endif()
 
