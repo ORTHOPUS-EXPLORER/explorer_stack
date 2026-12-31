@@ -7,7 +7,7 @@
 
 #include "rclcpp/rclcpp.hpp"
 
-namespace space_control
+namespace explorer_controllers
 {
 VelocityIntegrator::VelocityIntegrator(rclcpp::Node::SharedPtr n, const int joint_number)
 : n_(n), joint_number_(joint_number), q_current_(joint_number)
@@ -27,4 +27,4 @@ void VelocityIntegrator::integrate(const JointVelocity& dq_input, JointPosition&
 }
 
 void VelocityIntegrator::setQCurrent(const JointPosition& q_current) { q_current_ = q_current; }
-}  // namespace space_control
+}  // namespace explorer_controllers

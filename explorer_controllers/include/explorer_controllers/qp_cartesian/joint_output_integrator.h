@@ -22,7 +22,7 @@
 
 using namespace std::chrono_literals;
 
-namespace space_control
+namespace explorer_controllers
 {
 class JointOutputIntegrator
 {
@@ -101,5 +101,5 @@ private:
   rcl_interfaces::msg::SetParametersResult on_parameter_change_(
     const std::vector<rclcpp::Parameter>& parameters);
 };
-}  // namespace space_control
+}  // namespace explorer_controllers
 #endif

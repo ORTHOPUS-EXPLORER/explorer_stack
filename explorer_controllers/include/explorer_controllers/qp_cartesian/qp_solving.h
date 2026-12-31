@@ -25,7 +25,7 @@
 
 using namespace std::chrono_literals;
 
-namespace space_control
+namespace explorer_controllers
 {
 class QPSolving
 {
@@ -106,10 +106,10 @@ private:
   double
     movement_detection_threshold_global_; /*!< Velocity magnitude threshold to detect intentional user input (global drift prevention) */
 
-  space_control::JointModeResolver joint_mode_resolver_;
+  explorer_joint_utils::JointModeResolver joint_mode_resolver_;
 
   std::vector<size_t> joint_order_;
-  space_control::JointMode mode_;
+  explorer_joint_utils::JointMode mode_;
   std::vector<double> q_init_;
 
   void callback_current_pos_(const sensor_msgs::msg::JointState& msg);
@@ -146,5 +146,5 @@ private:
   void send_output_();
   void publishDebugTopic_();
 };
-}  // namespace space_control
+}  // namespace explorer_controllers
 #endif

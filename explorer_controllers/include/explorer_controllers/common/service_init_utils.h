@@ -8,7 +8,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace space_control
+namespace explorer_controllers
 {
 // Blocks until a service call returns a response with `code_error == 0`, or throws
 // std::runtime_error if `timeout` elapses first. Must be called before the
@@ -73,5 +73,5 @@ typename ServiceT::Response::SharedPtr wait_and_call_init_service(
         retry_period, std::chrono::duration_cast<std::chrono::milliseconds>(time_left()))));
   }
 }
-}  // namespace space_control
+}  // namespace explorer_controllers
 #endif

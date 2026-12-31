@@ -7,7 +7,7 @@
 
 #include "rclcpp/rclcpp.hpp"
 
-namespace space_control
+namespace explorer_controllers
 {
 SpaceBase::~SpaceBase() {}
-}  // namespace space_control
+}  // namespace explorer_controllers

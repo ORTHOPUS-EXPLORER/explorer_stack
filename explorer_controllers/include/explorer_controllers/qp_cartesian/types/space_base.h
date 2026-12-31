@@ -15,7 +15,7 @@
 
 typedef Eigen::Matrix<double, 7, 1> Vector7d;
 
-namespace space_control
+namespace explorer_controllers
 {
 /**
 * \brief Parent class of coordinate space position or velocity.
@@ -274,5 +274,5 @@ public:
   Positiond position;
   Orientationd orientation;
 };
-}  // namespace space_control
+}  // namespace explorer_controllers
 #endif

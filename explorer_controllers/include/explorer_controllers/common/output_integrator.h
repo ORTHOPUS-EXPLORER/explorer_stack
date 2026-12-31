@@ -14,7 +14,7 @@
 
 using namespace std::chrono_literals;
 
-namespace space_control
+namespace explorer_controllers
 {
 class OutputIntegrator
 {
@@ -74,5 +74,5 @@ private:
   void callback_reset_(const std_msgs::msg::Bool& msg);
   void callback_reset_response_(rclcpp::Client<explorer_msgs::srv::Float64>::SharedFuture future);
 };
-}  // namespace space_control
+}  // namespace explorer_controllers
 #endif

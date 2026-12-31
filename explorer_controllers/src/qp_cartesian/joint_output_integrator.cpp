@@ -10,7 +10,7 @@
 #include <pinocchio/parsers/urdf.hpp>
 #include <stdexcept>
 
-namespace space_control
+namespace explorer_controllers
 {
 namespace
 {
@@ -416,9 +416,9 @@ void JointOutputIntegrator::publish_controlled_point_marker_(
   marker.color.a = 1.0f;
   controlled_point_marker_pub_->publish(marker);
 }
-}  // namespace space_control
+}  // namespace explorer_controllers
 
-using namespace space_control;
+using namespace explorer_controllers;
 int main(int argc, char* argv[])
 {
   rclcpp::init(argc, argv);

@@ -22,7 +22,7 @@
 
 using namespace std::chrono_literals;
 
-namespace space_control
+namespace explorer_controllers
 {
 class InputIntegrator
 {
@@ -109,5 +109,5 @@ private:
   void timer_callback_();
   void send_input_();
 };
-}  // namespace space_control
+}  // namespace explorer_controllers
 #endif

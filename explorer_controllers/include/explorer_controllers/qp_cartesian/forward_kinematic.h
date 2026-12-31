@@ -19,7 +19,7 @@
 #include "geometry_msgs/msg/pose.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
 
-namespace space_control
+namespace explorer_controllers
 {
 class ForwardKinematic
 {
@@ -43,5 +43,5 @@ private:
   moveit::core::RobotModelPtr kinematic_model_;
   moveit::core::RobotStatePtr kinematic_state_;
 };
-}  // namespace space_control
+}  // namespace explorer_controllers
 #endif

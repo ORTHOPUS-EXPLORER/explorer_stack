@@ -7,7 +7,7 @@
 
 #include "rclcpp/rclcpp.hpp"
 
-namespace space_control
+namespace explorer_controllers
 {
 ForwardKinematic::ForwardKinematic(rclcpp::Node::SharedPtr n, const int joint_number)
 : n_(n), joint_number_(joint_number), x_current_(), q_current_(joint_number)
@@ -52,4 +52,4 @@ void ForwardKinematic::resolveForwardKinematic()
 void ForwardKinematic::setQCurrent(const JointPosition& q_current) { q_current_ = q_current; }
 
 void ForwardKinematic::getXCurrent(SpacePosition& x_current) { x_current = x_current_; }
-}  // namespace space_control
+}  // namespace explorer_controllers

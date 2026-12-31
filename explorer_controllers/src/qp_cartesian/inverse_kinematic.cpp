@@ -10,7 +10,7 @@
 //#include <eigen_conversions/eigen_msg.h>
 #include <math.h>
 
-namespace space_control
+namespace explorer_controllers
 {
 InverseKinematic::InverseKinematic(rclcpp::Node::SharedPtr n, const int joint_number)
 : n_(n),
@@ -1505,4 +1505,4 @@ Matrix4d InverseKinematic::Rx_(Quaterniond& quat)
   ret_mat << w, -x, -y, -z, x, w, -z, y, y, z, w, -x, z, -y, x, w;
   return ret_mat;
 }
-}  // namespace space_control
+}  // namespace explorer_controllers

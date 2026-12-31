@@ -2,7 +2,7 @@
 
 #include "explorer_controllers/common/service_init_utils.h"
 
-namespace space_control
+namespace explorer_controllers
 {
 InputIntegrator::InputIntegrator(rclcpp::Node::SharedPtr n)
 : n_(n), x_desired_(), x_init_(), dx_desired_(), x_current_()
@@ -409,9 +409,9 @@ void InputIntegrator::send_input_()
   dx_desired_pub_->publish(dx_desired_pose);
   x_desired_pub_->publish(x_desired_pose);
 }
-}  // namespace space_control
+}  // namespace explorer_controllers
 
-using namespace space_control;
+using namespace explorer_controllers;
 int main(int argc, char* argv[])
 {
   rclcpp::init(argc, argv);

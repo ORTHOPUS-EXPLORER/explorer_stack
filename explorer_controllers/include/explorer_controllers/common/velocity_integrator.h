@@ -11,7 +11,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
 
-namespace space_control
+namespace explorer_controllers
 {
 class VelocityIntegrator
 {
@@ -28,5 +28,5 @@ private:
   double sampling_period_;
   JointPosition q_current_;
 };
-}  // namespace space_control
+}  // namespace explorer_controllers
 #endif

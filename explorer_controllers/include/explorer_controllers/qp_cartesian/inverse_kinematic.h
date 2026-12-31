@@ -26,7 +26,7 @@
 using namespace Eigen;
 typedef Matrix<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor> MatrixXdRowMaj;
 
-namespace space_control
+namespace explorer_controllers
 {
 /**
 * \brief Compute inverse kinematic
@@ -221,5 +221,5 @@ private:
   Matrix4d xR_(Quaterniond& quat);
   Matrix4d Rx_(Quaterniond& quat);
 };
-}  // namespace space_control
+}  // namespace explorer_controllers
 #endif

@@ -4,7 +4,7 @@
 #include <stdexcept>
 #include <system_error>
 
-namespace space_control
+namespace explorer_controllers
 {
 QPSolving::QPSolving(rclcpp::Node::SharedPtr n)
 : n_(n),
@@ -198,7 +198,7 @@ void QPSolving::callback_current_pos_(const sensor_msgs::msg::JointState& msg)
 
     mode_ = joint_mode_resolver_.detect_mode(msg.name, n_->get_logger(), "[qp_solving]");
     if (
-      mode_ != space_control::JointMode::INVALID &&
+      mode_ != explorer_joint_utils::JointMode::INVALID &&
       joint_mode_resolver_.build_joint_order(
         mode_, msg.name, joint_order_, n_->get_logger(), "[qp_solving]"))
     {
@@ -463,14 +463,14 @@ void QPSolving::timer_callback_()
   }
   else
   {
-    if (mode_ == space_control::JointMode::FULL)
+    if (mode_ == explorer_joint_utils::JointMode::FULL)
     {
       for (size_t i = 0; i < explorer_size; ++i)
       {
         q_current_[wc_size + i] = q_command_prec_.data[i];
       }
     }
-    else if (mode_ == space_control::JointMode::EXPLORER)
+    else if (mode_ == explorer_joint_utils::JointMode::EXPLORER)
     {
       for (size_t i = 0; i < explorer_size; ++i)
       {
@@ -511,7 +511,7 @@ void QPSolving::timer_callback_()
         ik_.setQCurrent(q_current_);
         ik_.setXCurrent(x_current_);
         ik_.resolveInverseKinematic(
-          dq_desired_, dx_desired_, x_desired_, false, mode_ == space_control::JointMode::FULL);
+          dq_desired_, dx_desired_, x_desired_, false, mode_ == explorer_joint_utils::JointMode::FULL);
         send_output_();
       }
       else
@@ -530,7 +530,7 @@ void QPSolving::timer_callback_()
       ik_.setQCurrent(q_current_);
       ik_.setXCurrent(x_current_);
       ik_.resolveInverseKinematic(
-        dq_desired_, dx_desired_, x_desired_, false, mode_ == space_control::JointMode::FULL);
+        dq_desired_, dx_desired_, x_desired_, false, mode_ == explorer_joint_utils::JointMode::FULL);
       send_output_();
     }
   }
@@ -640,21 +640,21 @@ void QPSolving::callback_control_frame_selection_(
 {
   // Convert message frame enum to internal enum
   auto convertFrameToInternal =
-    [this](uint8_t msg_frame) -> space_control::InverseKinematic::ControlFrame
+    [this](uint8_t msg_frame) -> explorer_controllers::InverseKinematic::ControlFrame
   {
     switch (msg_frame)
     {
       case explorer_msgs::msg::ControlFrameSelection::FRAME_WORLD:
-        return space_control::InverseKinematic::ControlFrame::World;
+        return explorer_controllers::InverseKinematic::ControlFrame::World;
       case explorer_msgs::msg::ControlFrameSelection::FRAME_TOOL:
-        return space_control::InverseKinematic::ControlFrame::Tool;
+        return explorer_controllers::InverseKinematic::ControlFrame::Tool;
       case explorer_msgs::msg::ControlFrameSelection::FRAME_DRINK_SMALL:
-        return space_control::InverseKinematic::ControlFrame::DrinkSmall;
+        return explorer_controllers::InverseKinematic::ControlFrame::DrinkSmall;
       case explorer_msgs::msg::ControlFrameSelection::FRAME_DRINK_BIG:
-        return space_control::InverseKinematic::ControlFrame::DrinkBig;
+        return explorer_controllers::InverseKinematic::ControlFrame::DrinkBig;
       default:
         RCLCPP_WARN(n_->get_logger(), "Unknown frame type %d, defaulting to World", msg_frame);
-        return space_control::InverseKinematic::ControlFrame::World;
+        return explorer_controllers::InverseKinematic::ControlFrame::World;
     }
   };
 
@@ -724,9 +724,9 @@ void QPSolving::callback_reset_(const std_msgs::msg::Bool& msg)
   }
 }
 
-}  // namespace space_control
+}  // namespace explorer_controllers
 
-using namespace space_control;
+using namespace explorer_controllers;
 int main(int argc, char* argv[])
 {
   rclcpp::init(argc, argv);

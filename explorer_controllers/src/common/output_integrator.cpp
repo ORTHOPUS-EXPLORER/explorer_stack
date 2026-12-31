@@ -2,7 +2,7 @@
 
 #include "explorer_controllers/common/service_init_utils.h"
 
-namespace space_control
+namespace explorer_controllers
 {
 OutputIntegrator::OutputIntegrator(rclcpp::Node::SharedPtr n)
 : n_(n),
@@ -500,9 +500,9 @@ void OutputIntegrator::callback_reset_response_(
   reset_ = false;
 }
 
-}  // namespace space_control
+}  // namespace explorer_controllers
 
-using namespace space_control;
+using namespace explorer_controllers;
 int main(int argc, char* argv[])
 {
   rclcpp::init(argc, argv);

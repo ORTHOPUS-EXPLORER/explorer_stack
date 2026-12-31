@@ -5,20 +5,19 @@
 */
 #ifndef CARTESIAN_CONTROLLER_SPACE_POSITION_H
 #define CARTESIAN_CONTROLLER_SPACE_POSITION_H
- 
-#include "rclcpp/rclcpp.hpp"
- 
+
 #include "explorer_controllers/qp_cartesian/types/space_base.h"
- 
-namespace space_control
+#include "rclcpp/rclcpp.hpp"
+
+namespace explorer_controllers
 {
 class SpacePosition : public SpaceBase
 {
 public:
-  SpacePosition() : SpaceBase(){};
-  SpacePosition(double (&raw_data)[7]) : SpaceBase(raw_data){};
- 
+  SpacePosition() : SpaceBase() {};
+  SpacePosition(double (&raw_data)[7]) : SpaceBase(raw_data) {};
+
 private:
 };
-}
+}  // namespace explorer_controllers
 #endif

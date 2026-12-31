@@ -8,7 +8,7 @@
 
 #include "rclcpp/rclcpp.hpp"
 
-namespace space_control
+namespace explorer_controllers
 {
 /**
 * \brief Joint position vector
@@ -16,15 +16,9 @@ namespace space_control
 class JointPosition : public std::vector<double>
 {
 public:
-  JointPosition(int joint_number) : joint_number_(joint_number)
-  {
-    resize(joint_number, 0.0);
-  };
+  JointPosition(int joint_number) : joint_number_(joint_number) { resize(joint_number, 0.0); };
 
-  int getJointNumber()
-  {
-    return joint_number_;
-  };
+  int getJointNumber() { return joint_number_; };
 
   /* Overload ostream << operator */
   friend std::ostream& operator<<(std::ostream& os, const JointPosition& sp)
@@ -37,5 +31,5 @@ public:
 private:
   int joint_number_;
 };
-}
+}  // namespace explorer_controllers
 #endif

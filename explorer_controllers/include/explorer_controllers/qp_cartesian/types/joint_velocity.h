@@ -8,7 +8,7 @@
 
 #include "rclcpp/rclcpp.hpp"
 
-namespace space_control
+namespace explorer_controllers
 {
 /**
 * \brief Joint velocity vector
@@ -19,15 +19,9 @@ private:
   int joint_number_;
 
 public:
-  JointVelocity(int joint_number) : joint_number_(joint_number)
-  {
-    resize(joint_number, 0.0);
-  }
+  JointVelocity(int joint_number) : joint_number_(joint_number) { resize(joint_number, 0.0); }
 
-  int getJointNumber()
-  {
-    return joint_number_;
-  }
+  int getJointNumber() { return joint_number_; }
 
   /* Overload ostream << operator */
   friend std::ostream& operator<<(std::ostream& os, const JointVelocity& sp)
@@ -37,5 +31,5 @@ public:
     return os;
   }
 };
-}
+}  // namespace explorer_controllers
 #endif
