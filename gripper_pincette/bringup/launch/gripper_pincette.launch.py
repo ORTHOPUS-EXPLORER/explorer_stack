@@ -37,7 +37,7 @@ def generate_launch_description():
     # Initialize Arguments
     gui = LaunchConfiguration("gui")
 
-    ignition = IncludeLaunchDescription(
+    gz_server = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             [FindPackageShare("ros_gz_sim"), "/launch/gz_sim.launch.py"]
         ),
@@ -103,7 +103,7 @@ def generate_launch_description():
 
 
     nodes = [
-        ignition,
+        gz_server,
         node_robot_state_publisher,
         gz_spawn_entity,
         joint_state_broadcaster_spawner,
