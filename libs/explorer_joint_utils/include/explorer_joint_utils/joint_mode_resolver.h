@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace space_control
+namespace explorer_joint_utils
 {
 enum class JointMode
 {
@@ -199,6 +199,6 @@ private:
   std::string fallback_joint_name_;
 };
 
-}  // namespace space_control
+}  // namespace explorer_joint_utils
 
 #endif  // EXPLORER_JOINT_UTILS_JOINT_MODE_RESOLVER_H
