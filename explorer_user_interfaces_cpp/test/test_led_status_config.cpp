@@ -8,7 +8,7 @@
 
 #include "explorer_user_interfaces_cpp/led_status_config.h"
 
-namespace space_control
+namespace explorer_user_interfaces_cpp
 {
 namespace
 {
@@ -513,4 +513,4 @@ TEST(SelectLedCommand, NoModeShowsRetractStatusOnCenteredLeds)
   EXPECT_EQ(select_led_command(config, RetractStatus::RETRACTED, std::nullopt), solid_red(0.1f));
 }
 
-}  // namespace space_control
+}  // namespace explorer_user_interfaces_cpp

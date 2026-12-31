@@ -2,7 +2,7 @@
 
 #include "explorer_user_interfaces_cpp/timed_input.h"
 
-namespace space_control
+namespace explorer_user_interfaces_cpp
 {
 namespace
 {
@@ -68,4 +68,4 @@ TEST(TimedInput, ResetForcesZeroUntilNextSet)
   EXPECT_DOUBLE_EQ(input.get(at(second_time)), second_value);
 }
 }  // namespace
-}  // namespace space_control
+}  // namespace explorer_user_interfaces_cpp

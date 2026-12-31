@@ -5,7 +5,7 @@
 
 #include "rclcpp/time.hpp"
 
-namespace space_control
+namespace explorer_user_interfaces_cpp
 {
 /**
  * \brief Last value received from an input topic, which falls back to 0 when not refreshed.
@@ -32,6 +32,6 @@ private:
   double value_ = 0.0;
   std::optional<rclcpp::Time> last_time_;
 };
-}  // namespace space_control
+}  // namespace explorer_user_interfaces_cpp
 
 #endif

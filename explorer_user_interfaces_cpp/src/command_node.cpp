@@ -6,7 +6,7 @@
 
 #include "explorer_leds/led_qos.h"
 
-namespace space_control
+namespace explorer_user_interfaces_cpp
 {
 namespace
 {
@@ -358,13 +358,13 @@ void CommandNode::callback_q_current_(const sensor_msgs::msg::JointState& msg)
 
   mode_ = joint_mode_resolver_.detect_mode(msg.name, n_->get_logger(), "[command_node]");
   if (
-    mode_ != space_control::JointMode::INVALID &&
+    mode_ != explorer_joint_utils::JointMode::INVALID &&
     joint_mode_resolver_.build_joint_order(
       mode_, msg.name, joint_order_, n_->get_logger(), "[command_node]"))
   {
     // In FULL mode, wheelchair joints are added in first, so the Explorer robot joints range starts after them
     // In EXPLORER mode it starts at 0
-    explorer_joint_offset_ = (mode_ == space_control::JointMode::FULL)
+    explorer_joint_offset_ = (mode_ == explorer_joint_utils::JointMode::FULL)
                                ? joint_mode_resolver_.expected_names_wheelchair().size()
                                : 0;
     init_ = true;
@@ -717,9 +717,9 @@ void CommandNode::publish_ready_()
   ready_pub_->publish(std_msgs::msg::Bool().set__data(is_ready_()));
 }
 
-}  // namespace space_control
+}  // namespace explorer_user_interfaces_cpp
 
-using namespace space_control;
+using namespace explorer_user_interfaces_cpp;
 int main(int argc, char* argv[])
 {
   rclcpp::init(argc, argv);

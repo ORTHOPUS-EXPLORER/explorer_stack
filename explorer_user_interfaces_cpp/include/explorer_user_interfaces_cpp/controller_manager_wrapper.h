@@ -6,7 +6,7 @@
 #include "controller_manager_msgs/srv/switch_controller.hpp"
 #include "rclcpp/rclcpp.hpp"
 
-namespace space_control
+namespace explorer_user_interfaces_cpp
 {
 
 class ControllerManagerWrapper
@@ -27,4 +27,4 @@ private:
   rclcpp::Client<controller_manager_msgs::srv::ListControllers>::SharedPtr list_controllers_client_;
 };
 
-}  // namespace space_control
+}  // namespace explorer_user_interfaces_cpp

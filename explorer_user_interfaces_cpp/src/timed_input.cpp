@@ -1,6 +1,6 @@
 #include "explorer_user_interfaces_cpp/timed_input.h"
 
-namespace space_control
+namespace explorer_user_interfaces_cpp
 {
 TimedInput::TimedInput(double timeout_seconds) : timeout_seconds_(timeout_seconds) {}
 
@@ -24,4 +24,4 @@ double TimedInput::get(const rclcpp::Time& now) const
   }
   return value_;
 }
-}  // namespace space_control
+}  // namespace explorer_user_interfaces_cpp

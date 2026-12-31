@@ -11,7 +11,7 @@
 #include "explorer_msgs/msg/led_command.hpp"
 #include "explorer_user_interfaces_cpp/trajectory_manager.h"
 
-namespace space_control
+namespace explorer_user_interfaces_cpp
 {
 /**
  * \brief LED commands shown for each robot status, read from the LED status config file
@@ -50,6 +50,6 @@ struct LedStatusConfig
   const LedStatusConfig& config, RetractStatus retract_status,
   const std::optional<std::string>& mode_name);
 
-}  // namespace space_control
+}  // namespace explorer_user_interfaces_cpp
 
 #endif

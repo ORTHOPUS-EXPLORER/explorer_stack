@@ -4,7 +4,7 @@
 #include <controller_manager_msgs/srv/list_controllers.hpp>
 #include <utility>
 
-namespace space_control
+namespace explorer_user_interfaces_cpp
 {
 
 ControllerManagerWrapper::ControllerManagerWrapper(rclcpp::Node::SharedPtr node)
@@ -90,4 +90,4 @@ std::future<std::vector<std::string>> ControllerManagerWrapper::get_controller_l
   return future_result;
 }
 
-}  // namespace space_control
+}  // namespace explorer_user_interfaces_cpp

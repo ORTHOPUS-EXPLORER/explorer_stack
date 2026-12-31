@@ -3,7 +3,7 @@
 #include <optional>
 #include <rclcpp/logging.hpp>
 
-namespace space_control
+namespace explorer_user_interfaces_cpp
 {
 std::string to_string(RetractStatus status)
 {
@@ -261,4 +261,4 @@ void TrajectoryManager::update_status_()
   }
 }
 
-}  // namespace space_control
+}  // namespace explorer_user_interfaces_cpp

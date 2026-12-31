@@ -9,7 +9,7 @@
 
 #include "yaml-cpp/yaml.h"
 
-namespace space_control
+namespace explorer_user_interfaces_cpp
 {
 namespace
 {
@@ -288,4 +288,4 @@ std::optional<explorer_msgs::msg::LedCommand> select_led_command(
   return command;
 }
 
-}  // namespace space_control
+}  // namespace explorer_user_interfaces_cpp

@@ -28,7 +28,7 @@
 
 using namespace std::chrono;
 
-namespace space_control
+namespace explorer_user_interfaces_cpp
 {
 /**
  * \brief Robot-side command executor
@@ -155,10 +155,10 @@ private:
 
   bool init_{false};
 
-  space_control::JointModeResolver joint_mode_resolver_;
+  explorer_joint_utils::JointModeResolver joint_mode_resolver_;
 
   std::vector<size_t> joint_order_;
-  space_control::JointMode mode_;
+  explorer_joint_utils::JointMode mode_;
   // Index of the first joint of Explorer robot (> 0 in case of wheelchair stack)
   size_t explorer_joint_offset_ = 0;
 
@@ -228,6 +228,6 @@ private:
   void publish_ready_();
 };
 
-}  // namespace space_control
+}  // namespace explorer_user_interfaces_cpp
 
 #endif

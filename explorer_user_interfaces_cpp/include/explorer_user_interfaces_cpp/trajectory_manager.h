@@ -12,7 +12,7 @@
 
 using namespace std::chrono;
 
-namespace space_control
+namespace explorer_user_interfaces_cpp
 {
 
 struct JointLimit
@@ -92,6 +92,6 @@ private:
   void update_status_();
 };
 
-}  // namespace space_control
+}  // namespace explorer_user_interfaces_cpp
 
 #endif
