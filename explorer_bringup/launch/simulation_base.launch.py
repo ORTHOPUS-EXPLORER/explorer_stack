@@ -110,8 +110,6 @@ def generate_launch_description():
                             " ",
                             "simulation:=true",
                             " ",
-                            "use_ignition:=true",
-                            " ",
                             "use_POC2:=",
                             poc2,
                         ]
@@ -254,7 +252,7 @@ def generate_launch_description():
     )
 
     nodes = [
-        # Ignition Server
+        # Gazebo Server
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
                 [FindPackageShare("ros_gz_sim"), "/launch/gz_sim.launch.py"]
